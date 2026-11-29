@@ -3,62 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎣 Рибалка</title>
+  <title>Рибалка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
-    <!-- Меню -->
-    <div id="menu" class="screen active">
-      <h1>🎣 Рибалка</h1>
-      <p class="subtitle">Закинь вудку і злови рибу!</p>
-      <button id="playBtn" class="btn">Грати</button>
-      <button id="howBtn" class="btn btn-secondary">Як грати</button>
+
+    <div id="menu" class="screen active page">
+      <canvas id="menuFish" class="pix" width="96" height="48"></canvas>
+      <h1 data-i18n="title"></h1>
+      <p class="subtitle" data-i18n="subtitle"></p>
+      <button class="btn" data-go="game" data-i18n="play"></button>
+      <button class="btn blue" data-go="index" data-i18n="fishIndex"></button>
+      <button class="btn blue" data-go="shop" data-i18n="shop"></button>
+      <button class="btn sand" data-go="howto" data-i18n="howto"></button>
+      <button class="btn sand" data-go="settings" data-i18n="settings"></button>
     </div>
 
-    <!-- Як грати -->
-    <div id="howto" class="screen">
-      <h1>Як грати</h1>
+    <div id="howto" class="screen page">
+      <h2 data-i18n="howto"></h2>
       <ul class="rules">
-        <li>🎣 Клікни по воді — закинь вудку</li>
-        <li>⏳ Почекай ~3 секунди на поклів</li>
-        <li>👆 Коли з'явиться вікно — швидко тапай</li>
-        <li>⏱ Встигни зробити потрібну кількість тапів!</li>
-        <li>💰 За кожну рибу — очки</li>
+        <li data-i18n="r1"></li><li data-i18n="r2"></li><li data-i18n="r3"></li>
+        <li data-i18n="r4"></li><li data-i18n="r5"></li><li data-i18n="r6"></li>
       </ul>
-      <button id="backBtn" class="btn">Назад</button>
+      <button class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
 
-    <!-- Гра -->
+    <div id="settings" class="screen page">
+      <h2 data-i18n="settings"></h2>
+      <p data-i18n="language"></p>
+      <div class="row">
+        <button class="btn small blue" data-lang="uk">Українська</button>
+        <button class="btn small blue" data-lang="en">English</button>
+      </div>
+      <button class="btn sand" data-go="menu" data-i18n="back"></button>
+    </div>
+
+    <div id="index" class="screen page">
+      <h2 data-i18n="fishIndex"></h2>
+      <p><span data-i18n="found"></span>: <b id="indexCount">0</b></p>
+      <div id="indexGrid" class="grid"></div>
+      <button class="btn sand" data-go="menu" data-i18n="back"></button>
+    </div>
+
+    <div id="shop" class="screen page">
+      <h2 data-i18n="shop"></h2>
+      <p><i class="coin"></i> <b id="shopCoins">0</b></p>
+      <div id="shopList" class="shop-list"></div>
+      <button class="btn sand" data-go="menu" data-i18n="back"></button>
+    </div>
+
     <div id="game" class="screen">
       <div id="hud">
-        <span id="clock">День 1 · 06:00</span>
-        <span>Очки: <b id="score">0</b></span>
-        <span>Спіймано: <b id="caught">0</b></span>
+        <span id="clock"></span>
+        <span><i class="coin"></i> <b id="coins">0</b></span>
+        <span><span data-i18n="caught"></span>: <b id="caught">0</b></span>
       </div>
-
       <div class="canvas-wrap">
-        <canvas id="canvas" width="800" height="600"></canvas>
-
-        <!-- Вікно бою -->
+        <canvas id="canvas" width="400" height="300"></canvas>
         <div id="fightPanel" class="fight-panel hidden">
-          <div class="fp-row">
-            <span class="fp-emoji" id="fpEmoji">🐟</span>
-            <span class="fp-name" id="fpName">Риба</span>
-          </div>
-          <div class="fp-counter"><b id="fpClicks">0</b> / <span id="fpNeed">16</span></div>
+          <canvas id="fpIcon" class="pix" width="48" height="32"></canvas>
+          <div class="fp-name" id="fpName"></div>
+          <div class="fp-counter"><b id="fpClicks">0</b> / <span id="fpNeed">0</span></div>
           <div class="fp-bar"><div class="fp-bar-fill" id="fpBarFill"></div></div>
           <div class="fp-time"><div class="fp-time-fill" id="fpTimeFill"></div></div>
-          <div class="fp-hint" id="fpHint">ТАПАЙ!</div>
+          <div class="fp-hint" id="fpHint"></div>
         </div>
+        <button id="menuBtn" class="btn small sand" data-go="menu" data-i18n="menu"></button>
       </div>
-
-      <button id="menuBtn" class="btn btn-small">Меню</button>
     </div>
+
   </div>
 
-  <!-- Без папки js/ — усі файли в корені -->
   <script src="config.js"></script>
+  <script src="i18n.js"></script>
   <script src="fish.js"></script>
   <script src="game.js"></script>
   <script src="main.js"></script>
