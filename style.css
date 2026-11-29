@@ -155,3 +155,53 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
   .slot-row { flex-direction: column; align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* ===== v3 ===== */
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes flash { from { color: #fff; } to { color: #ffd54f; } }
+
+#hud { gap: 8px; flex-wrap: wrap; justify-content: center; padding: 8px 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: #0f2238; border: 3px solid #000;
+        box-shadow: inset 0 0 0 2px #2a5f86; padding: 6px 10px; font-size: 11px; color: #fff;
+        text-shadow: 2px 2px 0 #000; white-space: nowrap; }
+.chip b { color: #fff3b0; }
+.chip.clock canvas { width: 24px; height: 24px; }
+#clock { font-size: 13px; letter-spacing: 1px; color: #fff3b0; }
+#lvlChip.flash { animation: hop .2s steps(2) 4; }
+.xpbar { display: inline-block; width: 70px; height: 10px; background: #000; border: 2px solid #2a5f86; }
+.xpbar.wide { width: 260px; max-width: 100%; height: 14px; }
+.xpbar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #7fc4ff 0 6px, #4a90d9 6px 8px); }
+.spi { display: inline-block; width: 10px; height: 10px; background: #d98ae8; border: 2px solid #6b2f7a;
+       box-shadow: inset -2px -2px 0 #9b4fb0; vertical-align: -1px; }
+
+.btn.alert::after { content: '!'; position: absolute; top: -12px; right: -12px; width: 24px; height: 24px;
+  line-height: 18px; text-align: center; background: #ffd54f; color: #0a1220; border: 4px solid #0a1220;
+  font-size: 11px; text-shadow: none; opacity: 1; animation: hop .5s steps(2) infinite alternate; }
+.node.afford .nbox { animation: hop .5s steps(2) infinite alternate; }
+.tabs { display: flex; gap: 10px; }
+
+.grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.rar { font-size: 8px; }
+.c-desc { font-size: 7px; line-height: 1.7; color: #cfe0ee; }
+
+/* Панель бою: ступінчасті кути, колір за рідкістю */
+.fight-panel {
+  --rc: var(--rarity, #4aa3ff);
+  --notch: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px),
+    4px calc(100% - 8px), 0 calc(100% - 8px));
+  background: var(--rc); border: 0; box-shadow: none; clip-path: var(--notch); padding: 24px 30px;
+}
+.fight-panel::before { content: ''; position: absolute; inset: 4px; background: #0c1b2e; clip-path: var(--notch); z-index: 0; }
+.fight-panel > * { position: relative; z-index: 1; }
+.fight-panel.win  { --rc: #5ad17a; background: var(--rc); box-shadow: none; }
+.fight-panel.fail { --rc: #e0524a; background: var(--rc); box-shadow: none; }
+.fight-panel.win::before  { background: #12301b; }
+.fight-panel.fail::before { background: #3a1414; }
+.fp-rarity { font-size: 8px; margin-bottom: 4px; }
+.fp-counter b { color: #fff; }
+.fp-bar { border-color: var(--rc); }
+.fp-bar-fill  { background: repeating-linear-gradient(90deg, #5ad1e6 0 8px, #2fa3c4 8px 10px); }
+.fp-time-fill { background: repeating-linear-gradient(90deg, #ffb84a 0 8px, #d9822a 8px 10px); }
+.fp-hint { color: #fff; animation: flash .4s steps(2) infinite alternate; }
