@@ -13,6 +13,7 @@ function showScreen(name) {
   screens[name].classList.add('active');
   if (name === 'slots') renderSlots();
   if (name === 'hub') renderHub();
+  if (name === 'seas') renderSeas();
   if (name === 'tree') renderTree();
   if (name === 'index') renderIndex();
   if (name === 'settings') refreshLangButtons();
@@ -34,11 +35,12 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
   Save.lang = b.dataset.lang; Save.save(); applyLang(); refreshLangButtons();
 }));
 
-// ---- Попередній перегляд човна ----
+// ---- Попередній перегляд човна (вода поточного моря) ----
 function drawPreview(canvas) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  ['#2a80a8', '#237396', '#1d6688', '#185a7a'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 25, canvas.width, 25); });
+  const water = (Save.data ? seaById(Save.data.sea) : CONFIG.seas[0]).water;
+  [0, 1, 2, 3].forEach(i => { ctx.fillStyle = water[i]; ctx.fillRect(0, i * 25, canvas.width, 25); });
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   for (let y = 20; y < 90; y += 26) for (let x = (y * 3) % 30; x < canvas.width; x += 30) ctx.fillRect(x, y, 9, 2);
   drawRig(ctx, 78, 70, Look.get(), performance.now(), 0);
@@ -95,8 +97,81 @@ function renderHub() {
   $('hubXp').style.width = Level.pct(d) + '%';
   $('hubCoins').textContent = d.coins;
   $('hubSp').textContent = d.sp;
+  $('hubSea').textContent = tr(seaById(d.sea).name);
   drawPreview($('hubPreview'));
   $('hubUpg').classList.toggle('alert', CONFIG.tree.some(n => nodeState(n) === 'avail afford'));
+}
+
+// ---- Моря: список з рибами, умовами розблокування та бонусами ----
+function seaBonusLines(s) {
+  const lines = [];
+  if (s.rare) lines.push(t('seaRare', { n: Math.round(s.rare * 100) }));
+  if (s.coinMul !== 1) lines.push(t('seaCoins', { n: s.coinMul }));
+  if (s.xpMul !== 1) lines.push(t('seaXp', { n: s.xpMul }));
+  return lines.length ? lines : [t('seaNoBonus')];
+}
+
+function drawSeaPreview(canvas, s) {
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const bh = canvas.height / s.water.length;
+  s.water.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, Math.floor(i * bh), canvas.width, Math.ceil(bh)); });
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  for (let y = 10; y < canvas.height; y += 16) for (let x = (y * 7) % 24; x < canvas.width; x += 24) ctx.fillRect(x, y, 8, 2);
+  // три найрідкісніші риби цього моря
+  const rarest = Object.keys(s.fish).sort((a, b) => s.fish[a] - s.fish[b]).slice(0, 3).map(fishById);
+  rarest.forEach((f, i) => drawSprite(ctx, f.sprite, 24 + i * 36, 20 + (i % 2) * 22, 2, f.color, 1));
+}
+
+function renderSeas() {
+  const d = Save.data;
+  $('seasCoins').textContent = d.coins;
+  $('seasLvl').textContent = d.level;
+  const list = $('seaList');
+  list.innerHTML = '';
+  CONFIG.seas.forEach(s => {
+    const owned = !!d.seas[s.id], cur = d.sea === s.id;
+    const card = el('div', 'sea-card' + (cur ? ' cur' : '') + (owned ? '' : ' locked'));
+
+    const head = el('div', 'sea-head');
+    const prev = el('canvas', 'pix sea-prev'); prev.width = 120; prev.height = 64;
+    drawSeaPreview(prev, s);
+    const info = el('div', 'sea-info');
+    info.append(el('div', 's-name', tr(s.name)), el('div', 's-desc', tr(s.desc)));
+    seaBonusLines(s).forEach(l => info.appendChild(el('div', 'sea-bonus', l)));
+    if (!owned) info.appendChild(el('div', 's-desc gold', t('reqs', { lvl: s.minLevel, n: s.price })));
+    head.append(prev, info);
+    card.appendChild(head);
+
+    card.appendChild(el('div', 's-desc dim', t('canCatch')));
+    const fl = el('div', 'sea-fish');
+    Object.keys(s.fish).sort((a, b) => s.fish[b] - s.fish[a]).forEach(id => {
+      const f = fishById(id);
+      const chip = el('div', 'fchip');
+      chip.style.boxShadow = 'inset 0 0 0 2px ' + RARITY[f.rarity].color;
+      chip.appendChild(spriteCanvas(f, 2, false));
+      const nm = el('span', 'fchip-name', fishName(f)); nm.style.color = RARITY[f.rarity].color;
+      chip.appendChild(nm);
+      if (f.when) chip.appendChild(iconCanvas(f.when === 'night' ? 'moon' : 'sun', f.when === 'night' ? '#cfe3ff' : '#ffd54f', 2));
+      fl.appendChild(chip);
+    });
+    card.appendChild(fl);
+
+    let label, disabled = false, act = null;
+    if (cur) { label = t('current'); disabled = true; }
+    else if (owned) { label = t('select'); act = () => { d.sea = s.id; Save.save(); renderSeas(); }; }
+    else if (d.level < s.minLevel) { label = t('needLevel', { n: s.minLevel }); disabled = true; }
+    else if (d.coins < s.price) { label = t('noCoins'); disabled = true; }
+    else {
+      label = t('buyFor', { n: s.price });
+      act = () => { d.coins -= s.price; d.seas[s.id] = true; d.sea = s.id; Save.save(); renderSeas(); };
+    }
+    const btn = el('button', 'btn small' + (owned || !disabled ? '' : ' blue'), label);
+    btn.disabled = disabled;
+    if (act) btn.addEventListener('click', act);
+    card.appendChild(btn);
+    list.appendChild(card);
+  });
 }
 
 // ---- Дерево прокачки (дві вкладки: монети / рівень) ----
@@ -218,6 +293,8 @@ function renderIndex() {
       card.appendChild(el('div', 'c-line', t('caughtCount', { n: cnt })));
       card.appendChild(el('div', 'c-line gold', t('worth', { n: f.points })));
       card.appendChild(el('div', 'c-line', t('xpLine', { n: f.xp })));
+      const where = CONFIG.seas.filter(s => s.fish[f.id]).map(s => tr(s.name)).join(', ');
+      if (where) card.appendChild(el('div', 'c-line dim', t('inSeas', { n: where })));
       if (f.when) card.appendChild(el('div', 'c-line dim', t('when_' + f.when)));
     }
     grid.appendChild(card);
