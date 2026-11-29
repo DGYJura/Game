@@ -1,50 +1,55 @@
 const I18N = {
   uk: {
     title: 'Рибалка', subtitle: 'Закинь вудку і злови рибу!',
-    play: 'Грати', howto: 'Як грати', settings: 'Налаштування',
-    fishIndex: 'Індекс риб', shop: 'Магазин', back: 'Назад', menu: 'Меню',
-    language: 'Мова', day: 'День', caught: 'Спіймано',
+    play: 'Грати', howto: 'Як грати', settings: 'Налаштування', fishIndex: 'Індекс риб',
+    back: 'Назад', menu: 'Меню', language: 'Мова', day: 'День', caught: 'Спіймано',
     hintCast: 'Клікни по воді, щоб закинути', hintWait: 'Чекаємо на поклів...',
-    tap: 'ТАПАЙ!', win: 'Спіймано!', lose: 'Втекла!', newFish: 'НОВА!',
+    tap: 'ТАПАЙ!', win: 'Спіймано!', lose: 'Втекла!', newFish: 'НОВА!', treasure: 'СКАРБ!',
     r1: 'Клікни по воді — закинь вудку', r2: 'Почекай на поклів',
     r3: 'Коли з\u2019явиться вікно — швидко тапай!', r4: 'Не встигнеш — риба втече',
-    r5: 'За монети прокачуй вудку, волосінь і наживку', r6: 'Деякі риби клюють тільки вночі або вдень',
-    rod: 'Вудка', rodDesc: 'Менше тапів на рибу (-8% за рівень)',
-    line: 'Волосінь', lineDesc: 'Більше часу на бій (+12% за рівень)',
-    bait: 'Наживка', baitDesc: 'Рідкісніша риба і швидший поклів',
-    buy: 'Купити', maxLvl: 'МАКС', found: 'Знайдено',
-    caughtCount: 'Спіймано: {n}', worth: 'Ціна: {n}',
+    r5: 'Монети вкладай у Прокачку: вудка, волосінь, наживка, човен і вміння',
+    r6: 'Деякі риби клюють тільки вночі або вдень',
+    r7: 'Є 3 слоти збереження — кожен зі своїм прогресом',
+    chooseSlot: 'Обери слот', slotN: 'Слот {n}', emptySlot: 'Порожній слот',
+    newGame: 'Нова гра', continue: 'Продовжити', del: 'Видалити', sure: 'Точно?',
+    goFish: 'Ловити рибу', upgrades: 'Прокачка', indexAll: 'Усі слоти',
+    found: 'Знайдено', caughtCount: 'Спіймано: {n}', worth: 'Ціна: {n}',
     when_night: 'Тільки вночі', when_day: 'Тільки вдень',
+    cost: 'Ціна', owned: 'Куплено', locked: 'Спершу: {n}', noCoins: 'Бракує монет',
+    buy: 'Купити', pickNode: 'Обери вузол дерева', nodes: 'Вузли',
   },
   en: {
     title: 'Fishing', subtitle: 'Cast your rod and catch fish!',
-    play: 'Play', howto: 'How to play', settings: 'Settings',
-    fishIndex: 'Fish index', shop: 'Shop', back: 'Back', menu: 'Menu',
-    language: 'Language', day: 'Day', caught: 'Caught',
+    play: 'Play', howto: 'How to play', settings: 'Settings', fishIndex: 'Fish index',
+    back: 'Back', menu: 'Menu', language: 'Language', day: 'Day', caught: 'Caught',
     hintCast: 'Click the water to cast', hintWait: 'Waiting for a bite...',
-    tap: 'TAP!', win: 'Caught!', lose: 'It got away!', newFish: 'NEW!',
+    tap: 'TAP!', win: 'Caught!', lose: 'It got away!', newFish: 'NEW!', treasure: 'TREASURE!',
     r1: 'Click the water to cast', r2: 'Wait for a bite',
     r3: 'When the panel pops up, tap fast!', r4: 'Too slow and the fish escapes',
-    r5: 'Spend coins on rod, line and bait upgrades', r6: 'Some fish only bite at night or by day',
-    rod: 'Rod', rodDesc: 'Fewer taps per fish (-8% per level)',
-    line: 'Line', lineDesc: 'More time to fight (+12% per level)',
-    bait: 'Bait', baitDesc: 'Rarer fish and faster bites',
-    buy: 'Buy', maxLvl: 'MAX', found: 'Found',
-    caughtCount: 'Caught: {n}', worth: 'Worth: {n}',
+    r5: 'Spend coins on Upgrades: rod, line, bait, boat and skills',
+    r6: 'Some fish only bite at night or by day',
+    r7: 'There are 3 save slots, each with its own progress',
+    chooseSlot: 'Choose a slot', slotN: 'Slot {n}', emptySlot: 'Empty slot',
+    newGame: 'New game', continue: 'Continue', del: 'Delete', sure: 'Sure?',
+    goFish: 'Go fishing', upgrades: 'Upgrades', indexAll: 'All slots',
+    found: 'Found', caughtCount: 'Caught: {n}', worth: 'Worth: {n}',
     when_night: 'Night only', when_day: 'Daytime only',
+    cost: 'Cost', owned: 'Owned', locked: 'First: {n}', noCoins: 'Not enough coins',
+    buy: 'Buy', pickNode: 'Pick a node in the tree', nodes: 'Nodes',
   },
 };
 
 function t(key, vars) {
-  let s = (I18N[Save.data.lang] || I18N.uk)[key];
+  let s = (I18N[Save.lang] || I18N.uk)[key];
   if (s === undefined) s = key;
   if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
   return s;
 }
-const fishName = f => f.name[Save.data.lang] || f.name.uk;
+const tr = o => o[Save.lang] || o.uk;
+const fishName = f => tr(f.name);
 
 function applyLang() {
-  document.documentElement.lang = Save.data.lang;
+  document.documentElement.lang = Save.lang;
   document.title = t('title');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
 }
