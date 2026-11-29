@@ -6,6 +6,18 @@ function pxLine(ctx, x0, y0, x1, y1, color, size = 1) {
   for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), size, size);
 }
 
+// піксельна крива (квадратична Безьє) — для вигнутої вудки й провисання волосіні
+function pxCurve(ctx, x0, y0, cx, cy, x1, y1, color, size = 1, steps = 12) {
+  let px = x0, py = y0;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps, u = 1 - t;
+    const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+    const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+    pxLine(ctx, px, py, x, y, color, size);
+    px = x; py = y;
+  }
+}
+
 function pxText(ctx, text, x, y, color, size = 8) {
   ctx.font = size + 'px "Press Start 2P", monospace';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -24,6 +36,20 @@ class Particle {
     ctx.globalAlpha = this.life / this.maxLife;
     ctx.fillStyle = this.color;
     ctx.fillRect(Math.round(this.x), Math.round(this.y), this.size, this.size);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// коло на воді, що розходиться від місця, де риба б'ється
+class Ring {
+  constructor(x, y, r = 3) { this.x = x; this.y = y; this.r = r; this.life = 26; this.max = 26; }
+  update() { this.r += 0.9; this.life--; return this.life > 0; }
+  draw(ctx) {
+    ctx.globalAlpha = (this.life / this.max) * 0.75;
+    ctx.fillStyle = '#fff';
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 10) {
+      ctx.fillRect(Math.round(this.x + Math.cos(a) * this.r * 1.6), Math.round(this.y + 6 + Math.sin(a) * this.r * 0.55), 2, 1);
+    }
     ctx.globalAlpha = 1;
   }
 }
@@ -56,13 +82,17 @@ class Game {
 
     this.castTimer = 0; this.waitTimer = 0; this.resultTimer = 0;
     this.fightFish = null; this.fightRemaining = 0; this.fightTotal = 0; this.fightNeed = 0;
+    this.fightShown = 0;   // плавний (згладжений) прогрес підтягування 0..1
+    this.kick = 0;         // «ривок» після тапу 1..0
+    this.bend = 0;         // вигин вудки
+    this.leap = null;      // стрибок спійманої риби в човен
     this.currentFishType = null;
     this.gameMinutes = CONFIG.startHour * 60;
     this._lastShownMinute = -1;
     this.saveTimer = 0;
     this.nightK = 0;
 
-    this.ambientFish = []; this.particles = []; this.floatTexts = [];
+    this.ambientFish = []; this.particles = []; this.floatTexts = []; this.rings = [];
     this.state = STATE.IDLE; this.running = false; this.lastTime = 0; this._raf = 0;
 
     this.panel = document.getElementById('fightPanel');
@@ -79,6 +109,8 @@ class Game {
     this.boundCanvasDown = this.onCanvasDown.bind(this);
     this.boundPanelDown = this.onPanelDown.bind(this);
   }
+
+  sea() { return seaById(Save.data.sea); }
 
   start() {
     if (this.running || !Save.data) return;
@@ -119,11 +151,12 @@ class Game {
     this.gameMinutes = Save.data.minutes;
     this._lastShownMinute = -1;
     this.saveTimer = 0;
+    this.kick = 0; this.bend = 0; this.fightShown = 0; this.leap = null;
     this.applyLook();
-    this.particles = []; this.floatTexts = [];
+    this.particles = []; this.floatTexts = []; this.rings = [];
     this.currentFishType = null; this.fightFish = null;
     this.panel.classList.add('hidden');
-    this.panel.classList.remove('win', 'fail');
+    this.panel.classList.remove('win', 'fail', 'danger', 'tap');
     this.spawnAmbient();
     this.updateHUD();
     this.updateClockHUD(true);
@@ -158,19 +191,23 @@ class Game {
     this.currentFishType = this.pickFishType();
   }
 
+  // риба береться зі списку поточного моря
   pickFishType() {
-    const h = this.hour(), m = this.mods;
+    const h = this.hour(), m = this.mods, sea = this.sea();
     const isNight = h >= 21 || h < 5, isDay = h >= 9 && h < 17;
-    const pool = CONFIG.fishTypes.filter(f => !f.when || (f.when === 'night' ? isNight : isDay));
-    const w = pool.map(f => {
-      let k = f.weight;
-      if (f.weight <= 14) k *= 1 + m.rare;
+    const pool = [];
+    for (const id in sea.fish) {
+      const f = fishById(id);
+      if (!f) continue;
+      if (f.when && (f.when === 'night' ? !isNight : !isDay)) continue;
+      let k = sea.fish[id];
+      if (k <= 14) k *= 1 + m.rare + sea.rare;
       if (f.when === 'night') k *= 1 + m.nightFish;
-      return k;
-    });
-    let r = Math.random() * w.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
-    return pool[0];
+      pool.push([f, k]);
+    }
+    let r = Math.random() * pool.reduce((a, p) => a + p[1], 0);
+    for (const p of pool) { r -= p[1]; if (r <= 0) return p[0]; }
+    return pool[0][0];
   }
 
   enterWaiting() { this.state = STATE.WAITING; this.waitTimer = Stats.wait(this.mods); }
@@ -178,10 +215,14 @@ class Game {
   enterBite() {
     this.state = STATE.FIGHT;
     this.fightFish = { progress: 0 };
+    this.fightShown = 0; this.kick = 0;
     this.fightNeed = Stats.clicks(this.currentFishType, this.mods);
     this.fightTotal = Stats.time(this.currentFishType, this.mods);
     this.fightRemaining = this.fightTotal;
     this.showFightPanel();
+    // риба клюнула: коло на воді й бризки
+    this.rings.push(new Ring(this.bobber.x, this.bobber.y), new Ring(this.bobber.x, this.bobber.y, 8));
+    this.spawnSplash(this.bobber.x, this.bobber.y, 8, '#fff');
   }
 
   tapFight() {
@@ -189,26 +230,39 @@ class Game {
     this.fightFish.progress = Math.min(this.fightNeed, this.fightFish.progress + (double ? 2 : 1));
     this.panelClicks.textContent = this.fightFish.progress;
     this.panelBarFill.style.width = (this.fightFish.progress / this.fightNeed * 100) + '%';
+
+    // ривок: вудка згинається, волосінь натягується, екран трусить, риба смикається
+    this.kick = 1;
     const pos = this.getFightFishPos();
-    this.spawnSplash(pos.x, pos.y, double ? 6 : 3, double ? '#ffd54f' : this.currentFishType.color);
+    this.rings.push(new Ring(pos.x, pos.y));
+    if (double) this.rings.push(new Ring(pos.x, pos.y, 8));
+    this.spawnSplash(pos.x, pos.y, double ? 8 : 4, double ? '#ffd54f' : this.currentFishType.color);
+    this.spawnSplash(pos.x, pos.y, 3, '#fff');
+    this.panel.classList.remove('tap'); void this.panel.offsetWidth; this.panel.classList.add('tap');
+
     if (this.fightFish.progress >= this.fightNeed) this.winFight();
   }
 
   winFight() {
-    const type = this.currentFishType, pos = this.getFightFishPos();
+    const type = this.currentFishType, pos = this.getFightFishPos(), sea = this.sea();
     const first = !Save.data.index[type.id];
     const rec = Save.data.index[type.id] || (Save.data.index[type.id] = { count: 0 });
     rec.count++;
-    const reward = Math.round(type.points * (1 + this.mods.coins));
+    const reward = Math.round(type.points * (1 + this.mods.coins) * sea.coinMul);
     const bonus = Math.random() < this.mods.treasure ? reward : 0;
-    const xp = Math.round(type.xp * (1 + this.mods.xp));
+    const xp = Math.round(type.xp * (1 + this.mods.xp) * sea.xpMul);
     Save.data.coins += reward + bonus;
     Save.data.total++;
     const ups = Level.add(xp);
     Save.data.minutes = this.gameMinutes;
     Save.save();
 
-    this.spawnSplash(pos.x, pos.y, 14, type.color);
+    // риба вистрибує з води й летить у човен
+    this.leap = { type, x0: pos.x, y0: pos.y, x1: this.boat.x, y1: this.boat.y - 12, t: 0, dur: 520 };
+    this.spawnSplash(pos.x, pos.y, 16, type.color);
+    this.spawnSplash(pos.x, pos.y, 8, '#fff');
+    this.rings.push(new Ring(pos.x, pos.y), new Ring(pos.x, pos.y, 9));
+
     const texts = [['+' + reward, '#ffe082'], ['+' + xp + ' XP', '#8fd3ff']];
     if (bonus) texts.push([t('treasure') + ' +' + bonus, '#ffd54f']);
     if (first) texts.push([t('newFish'), '#8ef07a']);
@@ -231,6 +285,7 @@ class Game {
   failFight() {
     const pos = this.getFightFishPos();
     this.spawnSplash(pos.x, pos.y, 10, '#ff5252');
+    this.rings.push(new Ring(pos.x, pos.y), new Ring(pos.x, pos.y, 8));
     this.floatTexts.push(new FloatText(pos.x, pos.y - 14, t('lose'), '#ff8a80'));
     this.hideFightPanel('fail');
     this.fightFish = null;
@@ -244,11 +299,18 @@ class Game {
     this.currentFishType = null;
   }
 
+  // позиція риби: рухається до човна + б'ється з хвилюванням, яке росте, коли час спливає
   getFightFishPos() {
     if (!this.fightFish) return { x: this.bobber.x, y: this.bobber.y };
-    const ratio = Math.min(1, this.fightFish.progress / this.fightNeed);
+    const ratio = Math.min(1, this.fightShown);
     const tx = this.boat.x, ty = this.boat.y - 5;
-    return { x: this.bobber.x + (tx - this.bobber.x) * ratio, y: this.bobber.y + (ty - this.bobber.y) * ratio };
+    let x = this.bobber.x + (tx - this.bobber.x) * ratio;
+    let y = this.bobber.y + (ty - this.bobber.y) * ratio;
+    const panic = this.fightTotal ? 1 - this.fightRemaining / this.fightTotal : 0;
+    const amp = (2 + 5 * panic + this.kick * 3) * (1 - ratio * 0.5);
+    x += Math.sin(this.bobberPhase * 6.3) * amp;
+    y += Math.sin(this.bobberPhase * 8.1 + 1) * amp * 0.5;
+    return { x, y };
   }
 
   showFightPanel() {
@@ -266,10 +328,11 @@ class Game {
     this.panelBarFill.style.width = '0%';
     this.panelTimeFill.style.width = '100%';
     this.panelHint.textContent = t('tap');
-    this.panel.classList.remove('hidden', 'win', 'fail');
+    this.panel.classList.remove('hidden', 'win', 'fail', 'danger', 'tap');
   }
 
   hideFightPanel(result) {
+    this.panel.classList.remove('danger', 'tap');
     this.panel.classList.add(result);
     this.panelHint.textContent = result === 'win' ? t('win') : t('lose');
     if (result === 'win') this.panelBarFill.style.width = '100%';
@@ -283,6 +346,7 @@ class Game {
     document.getElementById('caught').textContent = d.total;
     document.getElementById('lvl').textContent = d.level;
     document.getElementById('xpFill').style.width = Level.pct(d) + '%';
+    document.getElementById('seaName').textContent = tr(this.sea().name);
   }
 
   updateClockHUD(force = false) {
@@ -304,8 +368,9 @@ class Game {
 
   spawnAmbient() {
     this.ambientFish = [];
+    const types = Object.keys(this.sea().fish).map(fishById).filter(Boolean);
     for (let i = 0; i < 6; i++) {
-      const type = CONFIG.fishTypes[Math.floor(Math.random() * CONFIG.fishTypes.length)];
+      const type = types[Math.floor(Math.random() * types.length)];
       this.ambientFish.push(new AmbientFish(this.canvas, type));
     }
   }
@@ -330,24 +395,48 @@ class Game {
     if (this.saveTimer > 10000) { this.saveTimer = 0; this.persist(); }
     for (const a of this.ambientFish) a.update(dt);
 
+    // згладжування анімації бою: ривок, вигин вудки, підтягування риби
+    const fighting = this.state === STATE.FIGHT && this.fightFish;
+    this.kick = Math.max(0, this.kick - 0.07 * dt);
+    const ratio = fighting ? this.fightFish.progress / this.fightNeed : 0;
+    const bendTarget = fighting ? 4 + 4 * (1 - ratio) + this.kick * 6 : 0;
+    this.bend += (bendTarget - this.bend) * Math.min(1, 0.25 * dt);
+    if (this.bend < 0.05 && !fighting) this.bend = 0;
+    if (fighting) this.fightShown += (ratio - this.fightShown) * Math.min(1, 0.22 * dt);
+    const tip = rodTipOf(this.look, this.boat.x, this.boat.y, this.bend);
+    this.rodTip.x = tip.x; this.rodTip.y = tip.y;
+    if (this.state === STATE.IDLE) { this.bobber.x = tip.x; this.bobber.y = tip.y; }
+
+    if (this.leap) {
+      this.leap.t += dtMs;
+      if (this.leap.t >= this.leap.dur) {
+        this.spawnSplash(this.leap.x1, this.leap.y1 + 8, 12, this.leap.type.color);
+        this.spawnSplash(this.leap.x1, this.leap.y1 + 8, 6, '#fff');
+        this.leap = null;
+      }
+    }
+
     switch (this.state) {
       case STATE.CASTING: {
         this.castTimer -= dtMs;
         const k = 1 - Math.max(0, this.castTimer) / CONFIG.castDuration;
         this.bobber.x = this.startBobber.x + (this.bobberTarget.x - this.startBobber.x) * k;
         this.bobber.y = this.startBobber.y + (this.bobberTarget.y - this.startBobber.y) * k - Math.sin(Math.PI * k) * 24;
-        if (this.castTimer <= 0) this.enterWaiting();
+        if (this.castTimer <= 0) { this.enterWaiting(); this.rings.push(new Ring(this.bobber.x, this.bobber.y)); }
         break;
       }
       case STATE.WAITING:
         this.waitTimer -= dtMs;
         if (this.waitTimer <= 0) this.enterBite();
         break;
-      case STATE.FIGHT:
+      case STATE.FIGHT: {
         this.fightRemaining = Math.max(0, this.fightRemaining - dtMs);
-        this.panelTimeFill.style.width = (this.fightRemaining / this.fightTotal * 100) + '%';
+        const left = this.fightRemaining / this.fightTotal;
+        this.panelTimeFill.style.width = (left * 100) + '%';
+        this.panel.classList.toggle('danger', left < 0.3);
         if (this.fightRemaining <= 0) this.failFight();
         break;
+      }
       case STATE.RESULT:
         this.resultTimer -= dtMs;
         if (this.resultTimer <= 0) this.enterIdle();
@@ -355,6 +444,7 @@ class Game {
     }
     for (let i = this.particles.length - 1; i >= 0; i--) if (!this.particles[i].update()) this.particles.splice(i, 1);
     for (let i = this.floatTexts.length - 1; i >= 0; i--) if (!this.floatTexts[i].update()) this.floatTexts.splice(i, 1);
+    for (let i = this.rings.length - 1; i >= 0; i--) if (!this.rings[i].update()) this.rings.splice(i, 1);
   }
 
   // ====== Render ======
@@ -369,12 +459,18 @@ class Game {
     else if (h < 6) n = (6 - h) / 2;
     this.nightK = n;
 
-    // вода: смуги з дизерингом на стиках
-    const bands = ['#2a80a8', '#237396', '#1d6688', '#185a7a', '#144e6c', '#10425e'];
+    ctx.save();
+    // тряска під час бою — сильніша одразу після тапу
+    if (this.state === STATE.FIGHT && this.kick > 0.05) {
+      ctx.translate(Math.round((Math.random() - 0.5) * this.kick * 4), Math.round((Math.random() - 0.5) * this.kick * 3));
+    }
+
+    // вода поточного моря: смуги з дизерингом на стиках
+    const bands = this.sea().water;
     const bh = H / bands.length;
     bands.forEach((c, i) => {
       const y = Math.floor(i * bh);
-      ctx.fillStyle = c; ctx.fillRect(0, y, W, Math.ceil(bh));
+      ctx.fillStyle = c; ctx.fillRect(-6, y, W + 12, Math.ceil(bh));
       if (i > 0) {
         ctx.fillStyle = bands[i - 1];
         for (let x = 0; x < W; x += 8) { ctx.fillRect(x, y, 4, 2); ctx.fillRect(x + 4, y + 2, 4, 2); }
@@ -390,12 +486,15 @@ class Game {
     for (let k = 0; k < 24; k++) if ((tw + k) % 6 === 0) ctx.fillRect((k * 53) % W, (k * 37) % (H - 50), 2, 1);
 
     for (const a of this.ambientFish) a.draw(ctx);
+    for (const r of this.rings) r.draw(ctx);
     this.drawLine(ctx);
     this.drawBobber(ctx);
     if (this.state === STATE.FIGHT && this.fightFish) this.drawFightFish(ctx);
-    drawRig(ctx, this.boat.x, this.boat.y, this.look, now, n);
+    drawRig(ctx, this.boat.x, this.boat.y, this.look, now, n, this.bend);
+    this.drawLeap(ctx);
     for (const p of this.particles) p.draw(ctx);
     for (const f of this.floatTexts) f.draw(ctx);
+    ctx.restore();
 
     const a = n * 0.45 * (1 - this.mods.night);
     if (a > 0) { ctx.fillStyle = `rgba(5,10,40,${a})`; ctx.fillRect(0, 0, W, H); }
@@ -408,9 +507,20 @@ class Game {
 
   drawLine(ctx) {
     if (!this.rigActive()) return;
+    const col = LINE_COLORS[this.look.line];
     let ex = this.bobber.x, ey = this.bobber.y - 3;
-    if (this.state === STATE.FIGHT && this.fightFish) { const p = this.getFightFishPos(); ex = p.x; ey = p.y - 13; }
-    pxLine(ctx, this.rodTip.x, this.rodTip.y, ex, ey, LINE_COLORS[this.look.line]);
+    if (this.state === STATE.FIGHT && this.fightFish) {
+      const p = this.getFightFishPos();
+      ex = p.x; ey = p.y - 13;
+      // після тапу волосінь натягується, потім знову провисає
+      const slack = 0.2 + (1 - this.kick) * 0.8;
+      const sag = 12 * slack * (1 - Math.min(1, this.fightShown) * 0.6);
+      const mx = (this.rodTip.x + ex) / 2, my = (this.rodTip.y + ey) / 2 + sag;
+      const danger = this.fightRemaining / this.fightTotal < 0.3 && Math.floor(performance.now() / 120) % 2;
+      pxCurve(ctx, this.rodTip.x, this.rodTip.y, mx, my, ex, ey, danger ? '#ff5252' : col, 1, 16);
+      return;
+    }
+    pxLine(ctx, this.rodTip.x, this.rodTip.y, ex, ey, col);
   }
 
   drawBobber(ctx) {
@@ -442,7 +552,20 @@ class Game {
 
   drawFightFish(ctx) {
     const pos = this.getFightFishPos(), type = this.currentFishType;
-    const wob = Math.round(Math.sin(this.bobberPhase * 5) * 1.5);
-    drawSprite(ctx, type.sprite, pos.x, pos.y + wob, 2, type.color, pos.x < this.boat.x ? 1 : -1);
+    // риба пручається: голова від човна, час від часу різко розвертається
+    const away = pos.x < this.boat.x ? -1 : 1;
+    const flip = Math.sin(this.bobberPhase * 3.3) > 0.85 ? -1 : 1;
+    drawSprite(ctx, type.sprite, pos.x, pos.y, 2, type.color, away * flip);
+  }
+
+  // спіймана риба вистрибує з води дугою й падає в човен
+  drawLeap(ctx) {
+    const l = this.leap;
+    if (!l) return;
+    const k = Math.min(1, l.t / l.dur);
+    const x = l.x0 + (l.x1 - l.x0) * k;
+    const y = l.y0 + (l.y1 - l.y0) * k - Math.sin(Math.PI * k) * 48;
+    const dir = (Math.floor(l.t / 90) % 2 ? 1 : -1) * (l.x1 >= l.x0 ? 1 : -1);
+    drawSprite(ctx, l.type.sprite, x, y, 2, l.type.color, dir);
   }
 }
