@@ -1,5 +1,8 @@
 const I18N = {
   uk: {
+    levelUp: 'РІВЕНЬ!', level: 'Рівень', tabCoins: 'Монети', tabLevel: 'Рівень', noPoints: 'Бракує очок',
+    r_common: 'Звичайна', r_uncommon: 'Незвичайна', r_rare: 'Рідкісна', r_epic: 'Епічна', r_legendary: 'Легендарна',
+    r8: 'За рибу дають досвід. Новий рівень — очко для вмінь рівня', xpLine: 'Досвід: {n}',
     title: 'Рибалка', subtitle: 'Закинь вудку і злови рибу!',
     play: 'Грати', howto: 'Як грати', settings: 'Налаштування', fishIndex: 'Індекс риб',
     back: 'Назад', menu: 'Меню', language: 'Мова', day: 'День', caught: 'Спіймано',
@@ -19,6 +22,9 @@ const I18N = {
     buy: 'Купити', pickNode: 'Обери вузол дерева', nodes: 'Вузли',
   },
   en: {
+    levelUp: 'LEVEL UP!', level: 'Level', tabCoins: 'Coins', tabLevel: 'Level', noPoints: 'Not enough points',
+    r_common: 'Common', r_uncommon: 'Uncommon', r_rare: 'Rare', r_epic: 'Epic', r_legendary: 'Legendary',
+    r8: 'Fish give XP. Each level gives a point for level skills', xpLine: 'XP: {n}',
     title: 'Fishing', subtitle: 'Cast your rod and catch fish!',
     play: 'Play', howto: 'How to play', settings: 'Settings', fishIndex: 'Fish index',
     back: 'Back', menu: 'Menu', language: 'Language', day: 'Day', caught: 'Caught',
