@@ -6,7 +6,7 @@
   <title>Рибалка</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap&subset=cyrillic" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,6 +28,7 @@
       <ul class="rules">
         <li data-i18n="r1"></li><li data-i18n="r2"></li><li data-i18n="r3"></li><li data-i18n="r4"></li>
         <li data-i18n="r5"></li><li data-i18n="r6"></li><li data-i18n="r7"></li><li data-i18n="r8"></li>
+        <li data-i18n="r9"></li>
       </ul>
       <button class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
@@ -38,6 +39,7 @@
       <div class="row">
         <button class="btn small blue" data-lang="uk">Українська</button>
         <button class="btn small blue" data-lang="en">English</button>
+        <button class="btn small blue" data-lang="ru">Русский</button>
       </div>
       <button class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
@@ -56,11 +58,21 @@
       <p id="hubLvl" class="gold"></p>
       <div class="xpbar wide"><i id="hubXp"></i></div>
       <p><i class="coin"></i> <b id="hubCoins">0</b> &nbsp; <i class="spi"></i> <b id="hubSp">0</b></p>
+      <p id="hubSea" class="sea-line"></p>
       <canvas id="hubPreview" class="preview pix" width="160" height="100"></canvas>
       <button class="btn" data-go="game" data-i18n="goFish"></button>
+      <button class="btn blue" data-go="seas" data-i18n="seas"></button>
       <button id="hubUpg" class="btn blue" data-go="tree" data-i18n="upgrades"></button>
       <button class="btn blue" data-go="index" data-scope="slot" data-i18n="fishIndex"></button>
       <button class="btn sand" data-go="slots" data-i18n="back"></button>
+    </div>
+
+    <!-- Моря -->
+    <div id="seas" class="screen page">
+      <h2 data-i18n="seas"></h2>
+      <p><i class="coin"></i> <b id="seasCoins">0</b> &nbsp; <span data-i18n="level"></span> <b id="seasLvl">1</b></p>
+      <div id="seaList" class="sea-list"></div>
+      <button class="btn sand" data-go="hub" data-i18n="back"></button>
     </div>
 
     <!-- Дерево прокачки -->
@@ -93,6 +105,7 @@
         <span id="lvlChip" class="chip">LV <b id="lvl">1</b><span class="xpbar"><i id="xpFill"></i></span></span>
         <span class="chip"><i class="coin"></i> <b id="coins">0</b></span>
         <span class="chip"><span data-i18n="caught"></span>: <b id="caught">0</b></span>
+        <span class="chip sea-chip"><b id="seaName"></b></span>
       </div>
       <div class="canvas-wrap">
         <canvas id="canvas" width="400" height="300"></canvas>
