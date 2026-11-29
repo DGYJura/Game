@@ -1,4 +1,3 @@
-// Керування екранами
 const screens = {
   menu: document.getElementById('menu'),
   howto: document.getElementById('howto'),
