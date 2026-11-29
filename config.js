@@ -17,6 +17,11 @@ const BR = {
   xp:       { tab: 'level', row: 0, icon: 'book', color: '#7fc4ff' },
   merch:    { tab: 'level', row: 1, icon: 'coin', color: '#ffd54f' },
   instinct: { tab: 'level', row: 2, icon: 'eye',  color: '#ff8fb0' },
+  // нові гілки
+  auto:   { tab: 'coins', row: 5, icon: 'bolt',  color: '#ffe14a' },
+  net:    { tab: 'coins', row: 6, icon: 'net',   color: '#8fd3ff' },
+  tempo:  { tab: 'level', row: 3, icon: 'clock', color: '#9be7a0' },
+  luck:   { tab: 'level', row: 4, icon: 'gem',   color: '#ff9ef0' },
 };
 // ефекти: clicks, time, wait(мс), rare, coins, doubleTap, treasure, night, nightFish, xp
 function N(branch, tier, cost, nu, ne, du, de, effect) {
@@ -92,14 +97,14 @@ const CONFIG = {
   // Щоб додати нове море — просто додай ще один об'єкт у цей список.
   seas: [
     {
-      id: 'bay', minLevel: 1, price: 0, rare: 0, coinMul: 1, xpMul: 1,
+      id: 'bay', minLevel: 1, price: 0, rare: 0, coinMul: 1, xpMul: 1, wave: 1,
       name: { uk: 'Тиха затока', en: 'Quiet Bay', ru: 'Тихая заводь' },
       desc: { uk: 'Спокійні води для новачків. Багато дрібної риби.', en: 'Calm waters for beginners. Lots of small fish.', ru: 'Спокойные воды для новичков. Много мелкой рыбы.' },
       water: ['#2a80a8', '#237396', '#1d6688', '#185a7a', '#144e6c', '#10425e'],
       fish: { crucian: 40, roach: 30, ruff: 30, bream: 26, perch: 22, tench: 16, carp: 14, pike: 10, eel: 6, catfish: 5, sturgeon: 3, golden: 1 },
     },
     {
-      id: 'sea', minLevel: 5, price: 400, rare: 0.5, coinMul: 1.5, xpMul: 1.4,
+      id: 'sea', minLevel: 5, price: 400, rare: 0.5, coinMul: 1.5, xpMul: 1.4, wave: 2.4,
       name: { uk: 'Відкрите море', en: 'Open Sea', ru: 'Открытое море' },
       desc: { uk: 'Глибокі хвилі й велика здобич. Рідкісна риба трапляється частіше.', en: 'Deep waves and big catches. Rare fish bite more often.', ru: 'Глубокие волны и крупная добыча. Редкая рыба попадается чаще.' },
       water: ['#2f8fd0', '#2a80c0', '#2370ac', '#1d6098', '#175084', '#124170'],
@@ -146,6 +151,28 @@ const CONFIG = {
     N('instinct', 2, 1, 'Реакція', 'Reflex', 'Більше часу на бій: +10%', 'More fight time: +10%', { time: 0.10 }),
     N('instinct', 3, 2, 'Інтуїція', 'Intuition', 'Рідкісніша риба +30%, подвійний тап +10%', 'Rarer fish +30%, double tap +10%', { rare: 0.3, doubleTap: 0.1 }),
     N('instinct', 4, 3, 'Шосте чуття', 'Sixth sense', 'Рідкісніша риба +50%, тапів -10%', 'Rarer fish +50%, taps -10%', { rare: 0.5, clicks: -0.1 }),
+
+    // --- Нові гілки за монети ---
+    // Автотап: рибу підтягує сам, поки ти тапаєш
+    N('auto', 1, 150,  'Таймер',          'Timer',         'Автотап: 0.8 тапу/с', 'Auto-tap: 0.8 taps/s', { autoTap: 0.8 }),
+    N('auto', 2, 400,  'Механічна рука',  'Mechanical hand', 'Автотап: ще +0.8 тапу/с', 'Auto-tap: another +0.8 taps/s', { autoTap: 0.8 }),
+    N('auto', 3, 850,  'Сервопривід',     'Servo drive',   'Автотап: ще +1.2 тапу/с', 'Auto-tap: another +1.2 taps/s', { autoTap: 1.2 }),
+    N('auto', 4, 1500, 'Робо-рибалка',    'Robo-angler',   'Автотап: ще +1.5 тапу/с', 'Auto-tap: another +1.5 taps/s', { autoTap: 1.5 }),
+    // Улов: шанс отримати подвійну нагороду
+    N('net', 1, 200,  'Сачок',  'Landing net', '5% шанс подвійної нагороди', '5% chance of double reward', { doubleCatch: 0.05 }),
+    N('net', 2, 500,  'Підсак', 'Dip net',     'Подвійна нагорода: ще +5%', 'Double reward: another +5%', { doubleCatch: 0.05 }),
+    N('net', 3, 1000, 'Сітка',  'Fishing net', 'Подвійна нагорода: ще +7%', 'Double reward: another +7%', { doubleCatch: 0.07 }),
+    N('net', 4, 1800, 'Невід',  'Seine net',   'Подвійна нагорода: ще +8%', 'Double reward: another +8%', { doubleCatch: 0.08 }),
+
+    // --- Нові гілки за очки рівня ---
+    N('tempo', 1, 1, 'Ритм',         'Rhythm',    'Автотап: +0.5 тапу/с', 'Auto-tap: +0.5 taps/s', { autoTap: 0.5 }),
+    N('tempo', 2, 1, 'Спритність',   'Agility',   'Менше тапів: -8%', 'Fewer taps: -8%', { clicks: -0.08 }),
+    N('tempo', 3, 2, 'Майстерність', 'Mastery',   'Автотап +0.7 тапу/с, час на бій +10%', 'Auto-tap +0.7 taps/s, fight time +10%', { autoTap: 0.7, time: 0.10 }),
+    N('tempo', 4, 3, 'Віртуоз',      'Virtuoso',  'Автотап +1 тап/с, менше тапів: -10%', 'Auto-tap +1 tap/s, fewer taps: -10%', { autoTap: 1, clicks: -0.10 }),
+    N('luck', 1, 1, 'Талісман',      'Talisman',  'Шанс скарбу: +6%', 'Treasure chance: +6%', { treasure: 0.06 }),
+    N('luck', 2, 1, 'Фортуна',       'Fortune',   'Подвійна нагорода: +5%', 'Double reward: +5%', { doubleCatch: 0.05 }),
+    N('luck', 3, 2, 'Щасливий день', 'Lucky day', 'Рідкісніша риба +40%, скарби +6%', 'Rarer fish +40%, treasure +6%', { rare: 0.4, treasure: 0.06 }),
+    N('luck', 4, 3, 'Золота зірка',  'Gold star', 'Подвійна нагорода +10%, монети +10%', 'Double reward +10%, coins +10%', { doubleCatch: 0.10, coins: 0.10 }),
   ],
 };
 
@@ -183,6 +210,22 @@ const RU_TREE = {
   instinct2: ['Реакция', 'Больше времени на бой: +10%'],
   instinct3: ['Интуиция', 'Более редкая рыба +30%, двойной тап +10%'],
   instinct4: ['Шестое чувство', 'Более редкая рыба +50%, тапов -10%'],
+  auto1: ['Таймер', 'Автотап: 0.8 тапа/с'],
+  auto2: ['Механическая рука', 'Автотап: ещё +0.8 тапа/с'],
+  auto3: ['Серводвигатель', 'Автотап: ещё +1.2 тапа/с'],
+  auto4: ['Робо-рыбак', 'Автотап: ещё +1.5 тапа/с'],
+  net1: ['Подсачек', '5% шанс двойной награды'],
+  net2: ['Подсак', 'Двойная награда: ещё +5%'],
+  net3: ['Сеть', 'Двойная награда: ещё +7%'],
+  net4: ['Невод', 'Двойная награда: ещё +8%'],
+  tempo1: ['Ритм', 'Автотап: +0.5 тапа/с'],
+  tempo2: ['Проворство', 'Меньше тапов: -8%'],
+  tempo3: ['Мастерство', 'Автотап +0.7 тапа/с, время на бой +10%'],
+  tempo4: ['Виртуоз', 'Автотап +1 тап/с, меньше тапов: -10%'],
+  luck1: ['Талисман', 'Шанс клада: +6%'],
+  luck2: ['Фортуна', 'Двойная награда: +5%'],
+  luck3: ['Счастливый день', 'Более редкая рыба +40%, клады +6%'],
+  luck4: ['Золотая звезда', 'Двойная награда +10%, монеты +10%'],
 };
 CONFIG.tree.forEach(n => { const r = RU_TREE[n.id]; if (r) { n.name.ru = r[0]; n.desc.ru = r[1]; } });
 
@@ -213,7 +256,7 @@ Save.load();
 // ==== Ефекти з усіх куплених вузлів ====
 const Stats = {
   mods() {
-    const m = { xp: 0, clicks: 0, time: 0, wait: 0, rare: 0, coins: 0, doubleTap: 0, treasure: 0, night: 0, nightFish: 0 };
+    const m = { xp: 0, clicks: 0, time: 0, wait: 0, rare: 0, coins: 0, doubleTap: 0, treasure: 0, night: 0, nightFish: 0, autoTap: 0, doubleCatch: 0 };
     const o = Save.data ? Save.data.owned : {};
     for (const n of CONFIG.tree) if (o[n.id]) for (const k in n.effect) m[k] += n.effect[k];
     return m;
