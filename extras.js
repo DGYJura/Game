@@ -140,3 +140,34 @@ Game.prototype.winFight = function () {
 setInterval(() => Ach.check(), 1500);
 
 applyLang(); // підтягнути нові переклади
+
+// ================== КЕРУВАННЯ З КЛАВІАТУРИ (ПК) ==================
+// Пробіл / Enter: закинути вудку або тапнути по рибі. Esc: назад / в меню.
+const _isDesktop = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (_isDesktop) {
+  Object.assign(I18N.uk, { hintCast: 'Клікни по воді або натисни Пробіл', tap: 'ТАПАЙ! (Пробіл)' });
+  Object.assign(I18N.en, { hintCast: 'Click the water or press Space', tap: 'TAP! (Space)' });
+  Object.assign(I18N.ru, { hintCast: 'Кликни по воде или нажми Пробел', tap: 'ТАПАЙ! (Пробел)' });
+  applyLang();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const inGame = screens.game.classList.contains('active');
+
+  if (e.code === 'Escape') {
+    if (inGame) { go('hub'); return; }
+    if (screens.menu.classList.contains('active')) return;
+    const backs = document.querySelectorAll('.screen.active .btn.sand[data-go]');
+    if (backs.length) backs[backs.length - 1].click();
+    return;
+  }
+
+  if (!inGame || !game.running) return;
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (game.state === STATE.FIGHT && game.fightFish) game.tapFight();
+    else if (game.state === STATE.IDLE) game.castTo(90 + Math.random() * 220, 70 + Math.random() * 110);
+  }
+});
