@@ -26,6 +26,12 @@ const I18N = {
     buyFor: 'Відкрити за {n}', reqs: 'Потрібно: рівень {lvl} + {n} монет',
     seaRare: 'Рідкісна риба: +{n}%', seaCoins: 'Монети: ×{n}', seaXp: 'Досвід: ×{n}', seaNoBonus: 'Без бонусів',
     canCatch: 'Тут ловиться:', inSeas: 'Де ловиться: {n}',
+    // Бонуси
+    doubleReward: 'ПОДВІЙНО!', tabStats: 'Бонуси', statsTitle: 'Усі твої бонуси', st_nodes: 'Куплено вузлів',
+    st_clicks: 'Тапів на рибу', st_time: 'Час на бій', st_wait: 'Час до поклівки', st_rare: 'Рідкісна риба',
+    st_coins: 'Монети за рибу', st_xp: 'Досвід', st_dtap: 'Подвійний тап', st_treasure: 'Шанс скарбу',
+    st_dcatch: 'Подвійна нагорода', st_auto: 'Автотап', st_night: 'Яскравість ночі', st_nfish: 'Нічна риба',
+    st_sea: 'Море: {n}', unitSec: 'с', unitTaps: 'тап/с',
   },
   en: {
     levelUp: 'LEVEL UP!', level: 'Level', tabCoins: 'Coins', tabLevel: 'Level', noPoints: 'Not enough points',
@@ -54,6 +60,12 @@ const I18N = {
     buyFor: 'Unlock for {n}', reqs: 'Requires: level {lvl} + {n} coins',
     seaRare: 'Rare fish: +{n}%', seaCoins: 'Coins: ×{n}', seaXp: 'XP: ×{n}', seaNoBonus: 'No bonuses',
     canCatch: 'You can catch:', inSeas: 'Found in: {n}',
+    // Bonuses
+    doubleReward: 'DOUBLE!', tabStats: 'Bonuses', statsTitle: 'All your bonuses', st_nodes: 'Nodes owned',
+    st_clicks: 'Taps per fish', st_time: 'Fight time', st_wait: 'Time to bite', st_rare: 'Rare fish',
+    st_coins: 'Coins per fish', st_xp: 'XP', st_dtap: 'Double tap', st_treasure: 'Treasure chance',
+    st_dcatch: 'Double reward', st_auto: 'Auto-tap', st_night: 'Night brightness', st_nfish: 'Night fish',
+    st_sea: 'Sea: {n}', unitSec: 's', unitTaps: 'taps/s',
   },
   ru: {
     levelUp: 'УРОВЕНЬ!', level: 'Уровень', tabCoins: 'Монеты', tabLevel: 'Уровень', noPoints: 'Не хватает очков',
@@ -82,6 +94,12 @@ const I18N = {
     buyFor: 'Открыть за {n}', reqs: 'Нужно: уровень {lvl} + {n} монет',
     seaRare: 'Редкая рыба: +{n}%', seaCoins: 'Монеты: ×{n}', seaXp: 'Опыт: ×{n}', seaNoBonus: 'Без бонусов',
     canCatch: 'Здесь ловится:', inSeas: 'Где ловится: {n}',
+    // Бонусы
+    doubleReward: 'ДВОЙНАЯ!', tabStats: 'Бонусы', statsTitle: 'Все твои бонусы', st_nodes: 'Куплено узлов',
+    st_clicks: 'Тапов на рыбу', st_time: 'Время на бой', st_wait: 'Время до поклёвки', st_rare: 'Редкая рыба',
+    st_coins: 'Монеты за рыбу', st_xp: 'Опыт', st_dtap: 'Двойной тап', st_treasure: 'Шанс клада',
+    st_dcatch: 'Двойная награда', st_auto: 'Автотап', st_night: 'Яркость ночи', st_nfish: 'Ночная рыба',
+    st_sea: 'Море: {n}', unitSec: 'с', unitTaps: 'тап/с',
   },
 };
 
