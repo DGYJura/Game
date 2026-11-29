@@ -206,6 +206,27 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .fp-time-fill { background: repeating-linear-gradient(90deg, #ffb84a 0 8px, #d9822a 8px 10px); }
 .fp-hint { color: #fff; animation: flash .4s steps(2) infinite alternate; }
 
+/* ===== v5: виправлення прокрутки та розмірів ===== */
+.page.active > * { flex-shrink: 0; }
+.page.active { justify-content: flex-start; }
+.page.active > :first-child { margin-top: auto; }
+.page.active > :last-child { margin-bottom: auto; }
+.grid { grid-auto-rows: 1fr; }
+.card { justify-content: flex-start; }
+.tree-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+
+/* вкладка «Бонуси» */
+.stats-box { width: 100%; max-width: 560px; background: #0a1a2c; border: 4px solid #000;
+             box-shadow: inset 0 0 0 2px #2a5f86; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.stat-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.stat-row { display: flex; align-items: center; gap: 10px; background: #0f2238; border: 3px solid #000;
+            box-shadow: inset 0 0 0 2px #2a5f86; padding: 6px 10px; text-align: left; }
+.stat-row canvas { image-rendering: pixelated; flex: none; }
+.stat-name { flex: 1; font-size: 9px; }
+.stat-val { font-size: 10px; color: #8ef07a; }
+.stat-row.zero .stat-name, .stat-row.zero .stat-val { color: #5a7a96; }
+.tabs { flex-wrap: wrap; justify-content: center; }
+
 /* ===== v4: анімація тапу, моря ===== */
 /* пульс панелі при кожному тапі */
 @keyframes tapPulse {
