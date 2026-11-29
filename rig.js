@@ -13,12 +13,13 @@ const Look = {
   }),
 };
 
-function rodTipOf(look, bx, by) {
-  return { x: Math.round(bx) + 42 + look.rod * 3, y: by - 46 - look.rod * 2 };
+// bend — наскільки вудка зігнута під вагою риби (пікселі)
+function rodTipOf(look, bx, by, bend = 0) {
+  return { x: Math.round(bx) + 42 + look.rod * 3 - Math.round(bend * 0.4), y: by - 46 - look.rod * 2 + Math.round(bend) };
 }
 
 // Малює човен з рибалкою та вудкою. Повертає кінчик вудки.
-function drawRig(ctx, bx, by, look, time, nightK) {
+function drawRig(ctx, bx, by, look, time, nightK, bend = 0) {
   bx = Math.round(bx);
   const bt = look.boat, w = 28 + (bt >= 1 ? 3 : 0), K = '#1a0f08';
 
@@ -61,18 +62,26 @@ function drawRig(ctx, bx, by, look, time, nightK) {
     ctx.fillStyle = '#ffe082'; ctx.fillRect(lx - 1, by - 17, 3, 3);
   }
 
-  // рибалка
-  ctx.fillStyle = '#1976d2'; ctx.fillRect(bx - 14, by - 12, 10, 9);
-  ctx.fillStyle = '#1459a3'; ctx.fillRect(bx - 14, by - 6, 10, 3);
-  ctx.fillStyle = '#1565c0'; ctx.fillRect(bx - 5, by - 11, 6, 3);
-  ctx.fillStyle = '#ffcc80'; ctx.fillRect(bx + 1, by - 11, 2, 2);
-  ctx.fillRect(bx - 12, by - 19, 6, 6);
-  ctx.fillStyle = '#111'; ctx.fillRect(bx - 8, by - 17, 1, 1);
-  ctx.fillStyle = HAT_COLORS[look.skill]; ctx.fillRect(bx - 13, by - 22, 8, 3); ctx.fillRect(bx - 7, by - 20, 4, 1);
+  // рибалка (під час бою трохи відхиляється назад)
+  const lean = Math.round(bend * 0.12);
+  ctx.fillStyle = '#1976d2'; ctx.fillRect(bx - 14 - lean, by - 12, 10, 9);
+  ctx.fillStyle = '#1459a3'; ctx.fillRect(bx - 14 - lean, by - 6, 10, 3);
+  ctx.fillStyle = '#1565c0'; ctx.fillRect(bx - 5 - lean, by - 11, 6, 3);
+  ctx.fillStyle = '#ffcc80'; ctx.fillRect(bx + 1 - lean, by - 11, 2, 2);
+  ctx.fillRect(bx - 12 - lean, by - 19, 6, 6);
+  ctx.fillStyle = '#111'; ctx.fillRect(bx - 8 - lean, by - 17, 1, 1);
+  ctx.fillStyle = HAT_COLORS[look.skill]; ctx.fillRect(bx - 13 - lean, by - 22, 8, 3); ctx.fillRect(bx - 7 - lean, by - 20, 4, 1);
 
-  // вудка
-  const tip = rodTipOf(look, bx, by);
-  pxLine(ctx, bx - 6, by - 10, tip.x, tip.y, ROD_COLORS[look.rod], 2);
+  // вудка: вигинається дугою, коли риба тягне
+  const rest = rodTipOf(look, bx, by, 0);
+  const tip = rodTipOf(look, bx, by, bend);
+  const p0 = { x: bx - 6, y: by - 10 };
+  if (bend < 0.5) {
+    pxLine(ctx, p0.x, p0.y, tip.x, tip.y, ROD_COLORS[look.rod], 2);
+  } else {
+    const c = { x: p0.x + (rest.x - p0.x) * 0.6, y: p0.y + (rest.y - p0.y) * 0.6 };
+    pxCurve(ctx, p0.x, p0.y, c.x, c.y, tip.x, tip.y, ROD_COLORS[look.rod], 2, 14);
+  }
   if (look.rod >= 2) { ctx.fillStyle = '#cfd8dc'; ctx.fillRect(bx - 4, by - 14, 4, 4); }
   if (look.rod >= 4 && Math.floor(time / 250) % 2) { ctx.fillStyle = '#fff'; ctx.fillRect(tip.x + 2, tip.y - 3, 2, 2); }
   return tip;
