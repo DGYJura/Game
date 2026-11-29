@@ -30,34 +30,81 @@ function N(branch, tier, cost, nu, ne, du, de, effect) {
 }
 
 const CONFIG = {
-  gameMinutesPerRealSecond: 0.5,
+  // ШВИДКІСТЬ ЧАСУ: скільки ігрових хвилин минає за 1 реальну секунду.
+  // 3 → ігрова доба триває 8 реальних хвилин (було 0.5 → 48 хвилин).
+  gameMinutesPerRealSecond: 3,
   startHour: 6,
   castDuration: 400,
   waitDuration: 3000,
   resultDuration: 800,
 
-  // weight — шанс випадання, when — 'night' / 'day'
+  // Риби. Де і з яким шансом ловиться — у списку морів (seas[].fish).
+  // when — 'night' / 'day'
   fishTypes: [
-    { id: 'crucian',  rarity: 'common',    name: { uk: 'Карась', en: 'Crucian' }, color: '#e8b53a', sprite: 'round', clicks: 8,  time: 2500, points: 10,  xp: 6,   weight: 40,
-      desc: { uk: 'Невибагливий мешканець ставків. Клює майже на все.', en: 'A humble pond dweller. Bites on almost anything.' } },
-    { id: 'roach',    rarity: 'common',    name: { uk: 'Плотва', en: 'Roach' }, color: '#b0bec5', sprite: 'round', clicks: 7,  time: 2500, points: 8,   xp: 5,   weight: 30,
-      desc: { uk: 'Зграйна рибка зі сріблястою лускою. Швидка, але слабка.', en: 'A silvery schooling fish. Quick but weak.' } },
-    { id: 'bream',    rarity: 'common',    name: { uk: 'Лящ', en: 'Bream' }, color: '#c7b27a', sprite: 'fat',   clicks: 10, time: 2600, points: 18,  xp: 9,   weight: 26,
-      desc: { uk: 'Любить мул і тихі затоки. Плоский і важкий.', en: 'Loves muddy, quiet bays. Flat and heavy.' } },
-    { id: 'perch',    rarity: 'uncommon',  name: { uk: 'Окунь', en: 'Perch' }, color: '#3d7eb8', sprite: 'round', clicks: 12, time: 2500, points: 25,  xp: 12,  weight: 22,
-      desc: { uk: 'Смугастий хижак. Охоче нападає на блешню.', en: 'A striped predator that readily strikes lures.' } },
-    { id: 'carp',     rarity: 'uncommon',  name: { uk: 'Короп', en: 'Carp' }, color: '#c0792e', sprite: 'fat',   clicks: 14, time: 2800, points: 40,  xp: 18,  weight: 14,
-      desc: { uk: 'Сильний і обережний. Довго опирається вудці.', en: 'Strong and wary. Fights the rod for a long time.' } },
-    { id: 'pike',     rarity: 'rare',      name: { uk: 'Щука', en: 'Pike' }, color: '#6b8e23', sprite: 'long',  clicks: 16, time: 3000, points: 50,  xp: 24,  weight: 10,
-      desc: { uk: 'Підступний зубастий хижак. Засідає в очереті.', en: 'A cunning, toothy ambusher lurking in the reeds.' } },
-    { id: 'eel',      rarity: 'rare',      name: { uk: 'Вугор', en: 'Eel' }, color: '#5a6b3a', sprite: 'long',  clicks: 18, time: 2800, points: 70,  xp: 30,  weight: 6, when: 'night',
-      desc: { uk: 'Слизький нічний мисливець. Виривається з рук.', en: 'A slippery night hunter that wriggles free.' } },
-    { id: 'catfish',  rarity: 'epic',      name: { uk: 'Сом', en: 'Catfish' }, color: '#7a6a8c', sprite: 'fat',   clicks: 20, time: 3200, points: 90,  xp: 40,  weight: 5, when: 'night',
-      desc: { uk: 'Велетень глибини. Виходить на полювання вночі.', en: 'A giant of the deep that hunts at night.' } },
-    { id: 'sturgeon', rarity: 'epic',      name: { uk: 'Осетр', en: 'Sturgeon' }, color: '#8fa3ad', sprite: 'long',  clicks: 24, time: 3500, points: 150, xp: 60,  weight: 3,
-      desc: { uk: 'Прадавня риба-велетень. Живе десятки років.', en: 'An ancient giant fish that lives for decades.' } },
-    { id: 'golden',   rarity: 'legendary', name: { uk: 'Золота рибка', en: 'Golden fish' }, color: '#ffd700', sprite: 'round', clicks: 18, time: 2000, points: 300, xp: 120, weight: 1, when: 'day',
-      desc: { uk: 'Легенда озера. Показується лише вдень.', en: 'A lake legend. Shows up only by day.' } },
+    // ---- Затока ----
+    { id: 'ruff',     rarity: 'common',    name: { uk: 'Йорж', en: 'Ruffe', ru: 'Ёрш' }, color: '#8d7b4a', sprite: 'round', clicks: 6,  time: 2400, points: 7,   xp: 4,
+      desc: { uk: 'Колючий малюк з великою головою. Тримається біля дна.', en: 'A spiny little fish with a big head. Stays near the bottom.', ru: 'Колючий малыш с большой головой. Держится у дна.' } },
+    { id: 'crucian',  rarity: 'common',    name: { uk: 'Карась', en: 'Crucian', ru: 'Карась' }, color: '#e8b53a', sprite: 'round', clicks: 8,  time: 2500, points: 10,  xp: 6,
+      desc: { uk: 'Невибагливий мешканець ставків. Клює майже на все.', en: 'A humble pond dweller. Bites on almost anything.', ru: 'Неприхотливый обитатель прудов. Клюёт почти на всё.' } },
+    { id: 'roach',    rarity: 'common',    name: { uk: 'Плотва', en: 'Roach', ru: 'Плотва' }, color: '#b0bec5', sprite: 'round', clicks: 7,  time: 2500, points: 8,   xp: 5,
+      desc: { uk: 'Зграйна рибка зі сріблястою лускою. Швидка, але слабка.', en: 'A silvery schooling fish. Quick but weak.', ru: 'Стайная рыбка с серебристой чешуёй. Быстрая, но слабая.' } },
+    { id: 'bream',    rarity: 'common',    name: { uk: 'Лящ', en: 'Bream', ru: 'Лещ' }, color: '#c7b27a', sprite: 'fat',   clicks: 10, time: 2600, points: 18,  xp: 9,
+      desc: { uk: 'Любить мул і тихі затоки. Плоский і важкий.', en: 'Loves muddy, quiet bays. Flat and heavy.', ru: 'Любит ил и тихие заводи. Плоский и тяжёлый.' } },
+    { id: 'perch',    rarity: 'uncommon',  name: { uk: 'Окунь', en: 'Perch', ru: 'Окунь' }, color: '#3d7eb8', sprite: 'round', clicks: 12, time: 2500, points: 25,  xp: 12,
+      desc: { uk: 'Смугастий хижак. Охоче нападає на блешню.', en: 'A striped predator that readily strikes lures.', ru: 'Полосатый хищник. Охотно бросается на блесну.' } },
+    { id: 'tench',    rarity: 'uncommon',  name: { uk: 'Лин', en: 'Tench', ru: 'Линь' }, color: '#4f7a4a', sprite: 'fat',   clicks: 13, time: 2700, points: 35,  xp: 15,
+      desc: { uk: 'Зелений любитель заростей. Повільний, але вперто опирається.', en: 'A green lover of weeds. Slow but stubborn.', ru: 'Зелёный любитель зарослей. Медленный, но упрямо сопротивляется.' } },
+    { id: 'carp',     rarity: 'uncommon',  name: { uk: 'Короп', en: 'Carp', ru: 'Карп' }, color: '#c0792e', sprite: 'fat',   clicks: 14, time: 2800, points: 40,  xp: 18,
+      desc: { uk: 'Сильний і обережний. Довго опирається вудці.', en: 'Strong and wary. Fights the rod for a long time.', ru: 'Сильный и осторожный. Долго сопротивляется удочке.' } },
+    { id: 'pike',     rarity: 'rare',      name: { uk: 'Щука', en: 'Pike', ru: 'Щука' }, color: '#6b8e23', sprite: 'long',  clicks: 16, time: 3000, points: 50,  xp: 24,
+      desc: { uk: 'Підступний зубастий хижак. Засідає в очереті.', en: 'A cunning, toothy ambusher lurking in the reeds.', ru: 'Коварный зубастый хищник. Устраивает засады в камышах.' } },
+    { id: 'eel',      rarity: 'rare',      name: { uk: 'Вугор', en: 'Eel', ru: 'Угорь' }, color: '#5a6b3a', sprite: 'long',  clicks: 18, time: 2800, points: 70,  xp: 30, when: 'night',
+      desc: { uk: 'Слизький нічний мисливець. Виривається з рук.', en: 'A slippery night hunter that wriggles free.', ru: 'Скользкий ночной охотник. Вырывается из рук.' } },
+    { id: 'catfish',  rarity: 'epic',      name: { uk: 'Сом', en: 'Catfish', ru: 'Сом' }, color: '#7a6a8c', sprite: 'fat',   clicks: 20, time: 3200, points: 90,  xp: 40, when: 'night',
+      desc: { uk: 'Велетень глибини. Виходить на полювання вночі.', en: 'A giant of the deep that hunts at night.', ru: 'Великан глубины. Выходит на охоту ночью.' } },
+    { id: 'sturgeon', rarity: 'epic',      name: { uk: 'Осетр', en: 'Sturgeon', ru: 'Осётр' }, color: '#8fa3ad', sprite: 'long',  clicks: 24, time: 3500, points: 150, xp: 60,
+      desc: { uk: 'Прадавня риба-велетень. Живе десятки років.', en: 'An ancient giant fish that lives for decades.', ru: 'Древняя рыба-великан. Живёт десятки лет.' } },
+    { id: 'golden',   rarity: 'legendary', name: { uk: 'Золота рибка', en: 'Golden fish', ru: 'Золотая рыбка' }, color: '#ffd700', sprite: 'round', clicks: 18, time: 2000, points: 300, xp: 120, when: 'day',
+      desc: { uk: 'Легенда озера. Показується лише вдень.', en: 'A lake legend. Shows up only by day.', ru: 'Легенда озера. Появляется только днём.' } },
+
+    // ---- Відкрите море ----
+    { id: 'sardine',  rarity: 'common',    name: { uk: 'Сардина', en: 'Sardine', ru: 'Сардина' }, color: '#9fb8d0', sprite: 'round', clicks: 6,  time: 2200, points: 12,  xp: 7,
+      desc: { uk: 'Дрібна морська рибка. Плаває величезними зграями.', en: 'A small sea fish that swims in huge schools.', ru: 'Мелкая морская рыбка. Плавает огромными стаями.' } },
+    { id: 'mackerel', rarity: 'common',    name: { uk: 'Скумбрія', en: 'Mackerel', ru: 'Скумбрия' }, color: '#3f8f9f', sprite: 'long',  clicks: 9,  time: 2300, points: 22,  xp: 11,
+      desc: { uk: 'Швидка смугаста торпеда. Постійно в русі.', en: 'A fast striped torpedo. Always on the move.', ru: 'Быстрая полосатая торпеда. Всегда в движении.' } },
+    { id: 'flounder', rarity: 'common',    name: { uk: 'Камбала', en: 'Flounder', ru: 'Камбала' }, color: '#a08b6a', sprite: 'flat',  clicks: 11, time: 2700, points: 30,  xp: 14,
+      desc: { uk: 'Плоска, як млинець. Ховається на піщаному дні.', en: 'Flat as a pancake. Hides on the sandy bottom.', ru: 'Плоская, как блин. Прячется на песчаном дне.' } },
+    { id: 'seabream', rarity: 'uncommon',  name: { uk: 'Дорада', en: 'Sea bream', ru: 'Дорада' }, color: '#c9c9d6', sprite: 'fat',   clicks: 14, time: 2700, points: 55,  xp: 22,
+      desc: { uk: 'Срібляста красуня з золотою смужкою на лобі.', en: 'A silver beauty with a golden stripe on its brow.', ru: 'Серебристая красавица с золотой полоской на лбу.' } },
+    { id: 'tuna',     rarity: 'rare',      name: { uk: 'Тунець', en: 'Tuna', ru: 'Тунец' }, color: '#3a5a9a', sprite: 'fat',   clicks: 19, time: 3000, points: 95,  xp: 36,
+      desc: { uk: 'Могутній океанський плавець. Б’ється до останнього.', en: 'A mighty ocean swimmer. Fights to the very end.', ru: 'Могучий океанский пловец. Борется до последнего.' } },
+    { id: 'marlin',   rarity: 'epic',      name: { uk: 'Марлін', en: 'Marlin', ru: 'Марлин' }, color: '#2f6fb0', sprite: 'long',  clicks: 24, time: 3200, points: 190, xp: 70, when: 'day',
+      desc: { uk: 'Королівський мисливець із довгим носом-списом. Тільки вдень.', en: 'A royal hunter with a long spear-like bill. Daytime only.', ru: 'Королевский охотник с длинным носом-копьём. Только днём.' } },
+    { id: 'shark',    rarity: 'epic',      name: { uk: 'Акула', en: 'Shark', ru: 'Акула' }, color: '#7d8b99', sprite: 'shark', clicks: 26, time: 3400, points: 240, xp: 85, when: 'night',
+      desc: { uk: 'Господар глибин. Виходить на полювання вночі.', en: 'Master of the deep. Hunts at night.', ru: 'Хозяйка глубин. Выходит на охоту ночью.' } },
+    { id: 'pearl',    rarity: 'legendary', name: { uk: 'Перлинна рибка', en: 'Pearl fish', ru: 'Жемчужная рыбка' }, color: '#f4e6ff', sprite: 'round', clicks: 20, time: 2000, points: 420, xp: 160,
+      desc: { uk: 'Мерехтить, як перлина. Бачили лише одиниці.', en: 'Shimmers like a pearl. Only a few have ever seen it.', ru: 'Мерцает, как жемчужина. Видели лишь единицы.' } },
+  ],
+
+  // ==== МОРЯ ====
+  // minLevel / price — умови розблокування; rare — бонус до шансу рідкісної риби;
+  // coinMul / xpMul — множники нагороди; fish — { id риби: вага (шанс) }.
+  // Щоб додати нове море — просто додай ще один об'єкт у цей список.
+  seas: [
+    {
+      id: 'bay', minLevel: 1, price: 0, rare: 0, coinMul: 1, xpMul: 1,
+      name: { uk: 'Тиха затока', en: 'Quiet Bay', ru: 'Тихая заводь' },
+      desc: { uk: 'Спокійні води для новачків. Багато дрібної риби.', en: 'Calm waters for beginners. Lots of small fish.', ru: 'Спокойные воды для новичков. Много мелкой рыбы.' },
+      water: ['#2a80a8', '#237396', '#1d6688', '#185a7a', '#144e6c', '#10425e'],
+      fish: { crucian: 40, roach: 30, ruff: 30, bream: 26, perch: 22, tench: 16, carp: 14, pike: 10, eel: 6, catfish: 5, sturgeon: 3, golden: 1 },
+    },
+    {
+      id: 'sea', minLevel: 5, price: 400, rare: 0.5, coinMul: 1.5, xpMul: 1.4,
+      name: { uk: 'Відкрите море', en: 'Open Sea', ru: 'Открытое море' },
+      desc: { uk: 'Глибокі хвилі й велика здобич. Рідкісна риба трапляється частіше.', en: 'Deep waves and big catches. Rare fish bite more often.', ru: 'Глубокие волны и крупная добыча. Редкая рыба попадается чаще.' },
+      water: ['#2f8fd0', '#2a80c0', '#2370ac', '#1d6098', '#175084', '#124170'],
+      fish: { sardine: 34, mackerel: 30, flounder: 24, seabream: 18, tuna: 12, sturgeon: 6, marlin: 6, shark: 5, pearl: 2 },
+    },
   ],
 
   tree: [
@@ -102,6 +149,46 @@ const CONFIG = {
   ],
 };
 
+// ---- Російські назви вузлів дерева ----
+const RU_TREE = {
+  rod1: ['Бамбуковая удочка', 'Меньше тапов: -10%'],
+  rod2: ['Стекловолокно', 'Меньше тапов: -10%'],
+  rod3: ['Карбоновая удочка', 'Меньше тапов: -12%'],
+  rod4: ['Золотая удочка', 'Меньше тапов: -15%'],
+  line1: ['Прочная леска', 'Больше времени на бой: +10%'],
+  line2: ['Плетёный шнур', 'Больше времени на бой: +10%'],
+  line3: ['Титановый трос', 'Больше времени на бой: +15%'],
+  line4: ['Световая нить', 'Больше времени на бой: +15%'],
+  bait1: ['Червяк', 'Более редкая рыба: +30%'],
+  bait2: ['Свежая наживка', 'Быстрее поклёвка: -0.4 с'],
+  bait3: ['Светящаяся приманка', 'Более редкая рыба: +50%'],
+  bait4: ['Ночная приманка', 'Ночная рыба чаще ×2, поклёвка -0.3 с'],
+  boat1: ['Прочный корпус', 'Монет за рыбу: +15%'],
+  boat2: ['Фонарь', 'Ночью на 40% светлее'],
+  boat3: ['Мотор', 'Монеты +20%, поклёвка -0.3 с'],
+  boat4: ['Флаг капитана', 'Монет за рыбу: +25%'],
+  skill1: ['Крепкая хватка', '20% шанс, что тап засчитается дважды'],
+  skill2: ['Железная хватка', 'Ещё +20% к двойному тапу'],
+  skill3: ['Нюх на сокровища', '12% шанс клада (+100% монет)'],
+  skill4: ['Везунчик', 'Более редкая рыба +40%, клады +8%'],
+  xp1: ['Любознательный', 'Опыт: +15%'],
+  xp2: ['Знаток', 'Опыт: +20%'],
+  xp3: ['Эксперт', 'Опыт: +25%'],
+  xp4: ['Мудрец', 'Опыт: +40%'],
+  merch1: ['Торговец', 'Монеты: +8%'],
+  merch2: ['Рынок', 'Монеты: +10%'],
+  merch3: ['Купец', 'Монеты: +12%'],
+  merch4: ['Магнат', 'Монеты: +20%'],
+  instinct1: ['Чутьё', 'Быстрее поклёвка: -0.3 с'],
+  instinct2: ['Реакция', 'Больше времени на бой: +10%'],
+  instinct3: ['Интуиция', 'Более редкая рыба +30%, двойной тап +10%'],
+  instinct4: ['Шестое чувство', 'Более редкая рыба +50%, тапов -10%'],
+};
+CONFIG.tree.forEach(n => { const r = RU_TREE[n.id]; if (r) { n.name.ru = r[0]; n.desc.ru = r[1]; } });
+
+const fishById = id => CONFIG.fishTypes.find(f => f.id === id);
+const seaById = id => CONFIG.seas.find(s => s.id === id) || CONFIG.seas[0];
+
 // ==== ЗБЕРЕЖЕННЯ: 3 слоти ====
 const Save = {
   key: 'pixel_fishing_v2',
@@ -109,7 +196,7 @@ const Save = {
   slots: [null, null, null],
   cur: -1,
   data: null, // дані поточного слота
-  blank() { return { coins: 0, total: 0, level: 1, xp: 0, sp: 0, minutes: CONFIG.startHour * 60, owned: {}, index: {}, created: Date.now() }; },
+  blank() { return { coins: 0, total: 0, level: 1, xp: 0, sp: 0, minutes: CONFIG.startHour * 60, owned: {}, index: {}, sea: 'bay', seas: { bay: true }, created: Date.now() }; },
   load() {
     try {
       const o = JSON.parse(localStorage.getItem(this.key) || '{}');
