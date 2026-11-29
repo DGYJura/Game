@@ -1,6 +1,7 @@
-// Піксельні спрайти (дивляться вправо): b — тіло, d — хвіст, w — черево, e — око
+// Піксельні спрайти (дивляться вправо): b — тіло, d — плавці/хвіст, w — черево, e — око
 const SPRITES = {
   round: [
+    '....dd......',
     '...bbbbb....',
     'd.bbbbbbbb..',
     'ddbbbbbbbeb.',
@@ -9,6 +10,7 @@ const SPRITES = {
     '...wwwww....',
   ],
   long: [
+    '..........dd....',
     'd......bbbb.....',
     'dd.bbbbbbbbbbbb.',
     'dddbbbbbbbbbbebb',
@@ -16,6 +18,7 @@ const SPRITES = {
     'd......wwww.....',
   ],
   fat: [
+    '.....dd.....',
     '....bbbbb...',
     '..bbbbbbbbb.',
     'd.bbbbbbbbbb',
@@ -26,6 +29,7 @@ const SPRITES = {
     '....wwww....',
   ],
 };
+const OUTLINE = '#0b1626';
 
 const _shade = {};
 function shade(hex, k) {
@@ -38,13 +42,21 @@ function shade(hex, k) {
   return (_shade[key] = 'rgb(' + [r, g, b].map(Math.round).join(',') + ')');
 }
 
-function drawSprite(ctx, name, cx, cy, px, color, dir = 1, silhouette = false) {
+function drawSprite(ctx, name, cx, cy, px, color, dir = 1, silhouette = false, outline = true) {
   const rows = SPRITES[name];
   const w = rows[0].length, h = rows.length;
   const ox = Math.round(cx - (w * px) / 2), oy = Math.round(cy - (h * px) / 2);
+  const get = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? '.' : rows[y][dir > 0 ? x : w - 1 - x];
+  if (outline && !silhouette) {
+    ctx.fillStyle = OUTLINE;
+    for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+      if (get(x, y) !== '.') continue;
+      if (get(x - 1, y) !== '.' || get(x + 1, y) !== '.' || get(x, y - 1) !== '.' || get(x, y + 1) !== '.') ctx.fillRect(ox + x * px, oy + y * px, px, px);
+    }
+  }
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const c = rows[y][dir > 0 ? x : w - 1 - x];
+      const c = get(x, y);
       if (c === '.') continue;
       ctx.fillStyle = silhouette ? '#16243a'
         : c === 'b' ? color : c === 'd' ? shade(color, 0.6) : c === 'w' ? shade(color, 1.45) : '#111';
@@ -56,15 +68,19 @@ function drawSprite(ctx, name, cx, cy, px, color, dir = 1, silhouette = false) {
 function spriteCanvas(type, px, silhouette) {
   const rows = SPRITES[type.sprite];
   const c = document.createElement('canvas');
-  c.width = rows[0].length * px;
-  c.height = rows.length * px;
+  c.width = (rows[0].length + 2) * px;
+  c.height = (rows.length + 2) * px;
   drawSprite(c.getContext('2d'), type.sprite, c.width / 2, c.height / 2, px, type.color, 1, silhouette);
   return c;
 }
 
-
 // Піктограми 8x8 для дерева прокачки (x — колір, k — темніший)
 const ICONS = {
+  book:  ['.xxxxxx.','xkkkkkkx','xkxxxxkx','xkkkkkkx','xkxxxxkx','xkkkkkkx','xxxxxxxx','........'],
+  coin:  ['..xxxx..','.xkxxkx.','xkxkkxkx','xkkxxkkx','xkxxkkkx','xkxkkxkx','.xkxxkx.','..xxxx..'],
+  eye:   ['........','..xxxx..','.xkkkkx.','xkkxxkkx','xkkxxkkx','.xkkkkx.','..xxxx..','........'],
+  sun:   ['x..xx..x','.x.xx.x.','..xxxx..','xxxxxxxx','xxxxxxxx','..xxxx..','.x.xx.x.','x..xx..x'],
+  moon:  ['..xxx...','.xxx....','xxx.....','xxx.....','xxx.....','.xxx....','..xxxxx.','...xxx..'],
   rod:   ['.......x','......xk','.....xk.','....xk..','...xk...','..xk....','.xk.....','xk......'],
   spool: ['..xxxx..','.xkkkkx.','xkkxxkkx','xkxkkxkx','xkxkkxkx','xkkxxkkx','.xkkkkx.','..xxxx..'],
   hook:  ['...xx...','...x....','...x....','...x....','...x.x..','x..x.x..','.x.xx...','..xx....'],
@@ -109,7 +125,7 @@ class AmbientFish {
   }
   draw(ctx) {
     ctx.globalAlpha = 0.5;
-    drawSprite(ctx, this.type.sprite, this.x, this.y, this.px, this.type.color, this.dir);
+    drawSprite(ctx, this.type.sprite, this.x, this.y, this.px, this.type.color, this.dir, false, false);
     ctx.globalAlpha = 1;
   }
 }
