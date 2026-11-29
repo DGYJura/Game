@@ -62,6 +62,28 @@ function spriteCanvas(type, px, silhouette) {
   return c;
 }
 
+
+// Піктограми 8x8 для дерева прокачки (x — колір, k — темніший)
+const ICONS = {
+  rod:   ['.......x','......xk','.....xk.','....xk..','...xk...','..xk....','.xk.....','xk......'],
+  spool: ['..xxxx..','.xkkkkx.','xkkxxkkx','xkxkkxkx','xkxkkxkx','xkkxxkkx','.xkkkkx.','..xxxx..'],
+  hook:  ['...xx...','...x....','...x....','...x....','...x.x..','x..x.x..','.x.xx...','..xx....'],
+  boat:  ['...x....','...xx...','...xxx..','...x....','xxxxxxxx','.xxxxxx.','..xxxx..','........'],
+  star:  ['...xx...','...xx...','xxxxxxxx','.xxxxxx.','..xxxx..','..xxxx..','.xx..xx.','.x....x.'],
+};
+function iconCanvas(name, color, px) {
+  const rows = ICONS[name];
+  const c = document.createElement('canvas');
+  c.width = 8 * px; c.height = 8 * px;
+  const ctx = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (ch === '.') return;
+    ctx.fillStyle = ch === 'k' ? shade(color, 0.6) : color;
+    ctx.fillRect(x * px, y * px, px, px);
+  }));
+  return c;
+}
+
 // Фонові риби для атмосфери
 class AmbientFish {
   constructor(canvas, type) {
