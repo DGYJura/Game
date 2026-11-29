@@ -8,10 +8,10 @@
 </head>
 <body>
   <div id="app">
-    <!-- Головне меню -->
+    <!-- Меню -->
     <div id="menu" class="screen active">
       <h1>🎣 Рибалка</h1>
-      <p class="subtitle">Клікай по рибі, щоб її зловити!</p>
+      <p class="subtitle">Закинь вудку і злови рибу!</p>
       <button id="playBtn" class="btn">Грати</button>
       <button id="howBtn" class="btn btn-secondary">Як грати</button>
     </div>
@@ -20,9 +20,11 @@
     <div id="howto" class="screen">
       <h1>Як грати</h1>
       <ul class="rules">
-        <li>🐟 Клікай по рибі, що пливе</li>
-        <li>⏱ Встигни зробити потрібну кількість кліків за 2 секунди</li>
-        <li>🎯 Чим більше кліків — тим більше очок</li>
+        <li>🎣 Клікни по воді — закинь вудку</li>
+        <li>⏳ Почекай ~3 секунди на поклів</li>
+        <li>👆 Коли з'явиться вікно — швидко тапай</li>
+        <li>⏱ Встигни зробити потрібну кількість тапів!</li>
+        <li>💰 За кожну рибу — очки</li>
       </ul>
       <button id="backBtn" class="btn">Назад</button>
     </div>
@@ -30,17 +32,35 @@
     <!-- Гра -->
     <div id="game" class="screen">
       <div id="hud">
+        <span id="clock">День 1 · 06:00</span>
         <span>Очки: <b id="score">0</b></span>
         <span>Спіймано: <b id="caught">0</b></span>
       </div>
-      <canvas id="canvas" width="800" height="600"></canvas>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas" width="800" height="600"></canvas>
+
+        <!-- Вікно бою -->
+        <div id="fightPanel" class="fight-panel hidden">
+          <div class="fp-row">
+            <span class="fp-emoji" id="fpEmoji">🐟</span>
+            <span class="fp-name" id="fpName">Риба</span>
+          </div>
+          <div class="fp-counter"><b id="fpClicks">0</b> / <span id="fpNeed">16</span></div>
+          <div class="fp-bar"><div class="fp-bar-fill" id="fpBarFill"></div></div>
+          <div class="fp-time"><div class="fp-time-fill" id="fpTimeFill"></div></div>
+          <div class="fp-hint" id="fpHint">ТАПАЙ!</div>
+        </div>
+      </div>
+
       <button id="menuBtn" class="btn btn-small">Меню</button>
     </div>
   </div>
 
-<script src="config.js"></script>
-<script src="fish.js"></script>
-<script src="game.js"></script>
-<script src="main.js"></script>
+  <!-- Без папки js/ — усі файли в корені -->
+  <script src="config.js"></script>
+  <script src="fish.js"></script>
+  <script src="game.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>
