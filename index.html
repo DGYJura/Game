@@ -27,7 +27,7 @@
       <h2 data-i18n="howto"></h2>
       <ul class="rules">
         <li data-i18n="r1"></li><li data-i18n="r2"></li><li data-i18n="r3"></li><li data-i18n="r4"></li>
-        <li data-i18n="r5"></li><li data-i18n="r6"></li><li data-i18n="r7"></li>
+        <li data-i18n="r5"></li><li data-i18n="r6"></li><li data-i18n="r7"></li><li data-i18n="r8"></li>
       </ul>
       <button class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
@@ -53,7 +53,9 @@
     <div id="hub" class="screen page">
       <h2 id="hubTitle"></h2>
       <p id="hubStats"></p>
-      <p><i class="coin"></i> <b id="hubCoins">0</b></p>
+      <p id="hubLvl" class="gold"></p>
+      <div class="xpbar wide"><i id="hubXp"></i></div>
+      <p><i class="coin"></i> <b id="hubCoins">0</b> &nbsp; <i class="spi"></i> <b id="hubSp">0</b></p>
       <canvas id="hubPreview" class="preview pix" width="160" height="100"></canvas>
       <button class="btn" data-go="game" data-i18n="goFish"></button>
       <button id="hubUpg" class="btn blue" data-go="tree" data-i18n="upgrades"></button>
@@ -64,7 +66,11 @@
     <!-- Дерево прокачки -->
     <div id="tree" class="screen page">
       <h2 data-i18n="upgrades"></h2>
-      <p><i class="coin"></i> <b id="treeCoins">0</b></p>
+      <p><i class="coin"></i> <b id="treeCoins">0</b> &nbsp; <i class="spi"></i> <b id="treeSp">0</b></p>
+      <div class="tabs">
+        <button class="btn small blue tab" data-tab="coins" data-i18n="tabCoins"></button>
+        <button class="btn small blue tab" data-tab="level" data-i18n="tabLevel"></button>
+      </div>
       <canvas id="treePreview" class="preview small pix" width="160" height="100"></canvas>
       <div class="tree-scroll"><div id="treeBox" class="tree"></div></div>
       <div id="treeInfo" class="tree-info"></div>
@@ -83,15 +89,17 @@
     <!-- Гра -->
     <div id="game" class="screen">
       <div id="hud">
-        <span id="clock"></span>
-        <span><i class="coin"></i> <b id="coins">0</b></span>
-        <span><span data-i18n="caught"></span>: <b id="caught">0</b></span>
+        <span class="chip clock"><canvas id="clockIcon" class="pix" width="24" height="24"></canvas><b id="clock"></b></span>
+        <span id="lvlChip" class="chip">LV <b id="lvl">1</b><span class="xpbar"><i id="xpFill"></i></span></span>
+        <span class="chip"><i class="coin"></i> <b id="coins">0</b></span>
+        <span class="chip"><span data-i18n="caught"></span>: <b id="caught">0</b></span>
       </div>
       <div class="canvas-wrap">
         <canvas id="canvas" width="400" height="300"></canvas>
         <div id="fightPanel" class="fight-panel hidden">
-          <canvas id="fpIcon" class="pix" width="48" height="32"></canvas>
+          <canvas id="fpIcon" class="pix" width="60" height="40"></canvas>
           <div class="fp-name" id="fpName"></div>
+          <div class="fp-rarity" id="fpRarity"></div>
           <div class="fp-counter"><b id="fpClicks">0</b> / <span id="fpNeed">0</span></div>
           <div class="fp-bar"><div class="fp-bar-fill" id="fpBarFill"></div></div>
           <div class="fp-time"><div class="fp-time-fill" id="fpTimeFill"></div></div>
