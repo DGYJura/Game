@@ -228,7 +228,6 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .tabs { flex-wrap: wrap; justify-content: center; }
 
 /* ===== v4: анімація тапу, моря ===== */
-/* пульс панелі при кожному тапі */
 @keyframes tapPulse {
   from { transform: translate(-50%, -50%) scale(1.08); }
   to   { transform: translate(-50%, -50%) scale(1); }
@@ -236,7 +235,6 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .fight-panel.tap { animation: tapPulse .12s steps(2); }
 .fight-panel.tap .fp-bar-fill { filter: brightness(1.6); }
 .fight-panel.tap #fpIcon { transform: translateY(-3px); }
-/* час майже вичерпано — панель червоніє й тремтить */
 @keyframes shake { from { margin-left: -2px; } to { margin-left: 2px; } }
 .fight-panel.danger { --rc: #e0524a; animation: shake .08s steps(2) infinite alternate; }
 .fight-panel.danger .fp-time-fill { background: repeating-linear-gradient(90deg, #ff5a4a 0 8px, #c0281c 8px 10px); }
@@ -262,8 +260,10 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .sea-card > .btn { align-self: center; }
 @media (max-width: 600px) {
   .sea-head { flex-direction: column; }
+  .sea-prev { width: 100%; height: auto; }
+}
 
-  /* ===== Досягнення ===== */
+/* ===== Досягнення ===== */
 .ach-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 640px; }
 .ach-row { display: flex; align-items: center; gap: 14px; text-align: left; background: #0a1a2c;
            border: 4px solid #000; box-shadow: inset 0 0 0 2px #2a5f86; padding: 12px; }
@@ -318,8 +318,6 @@ body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: trans
   h1 { font-size: 22px; } h2 { font-size: 14px; }
   .preview { width: 280px; }
 }
-  .sea-prev { width: 100%; height: auto; }
-}
 
 /* ===== Події ===== */
 .ev-chip { color: #8fb4d0; }
@@ -329,3 +327,12 @@ body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: trans
 .ev-line.on { color: #ffd54f; }
 .ev-toast { box-shadow: inset 0 0 0 3px #ff5c8a; }
 .ev-toast .at-title { color: #ff5c8a; }
+
+/* ===== v7: налаштування (час у грі, звук, збереження) ===== */
+.opt-box { width: 100%; max-width: 560px; background: #0a1a2c; border: 4px solid #000;
+           box-shadow: inset 0 0 0 2px #2a5f86; padding: 14px; display: flex; flex-direction: column;
+           gap: 8px; text-align: left; }
+.opt-title { font-size: 11px; color: var(--sand); }
+.opt-row { display: flex; justify-content: space-between; gap: 10px; font-size: 9px; line-height: 1.7; }
+.opt-row b { color: #fff3b0; }
+.opt-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
