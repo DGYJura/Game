@@ -54,6 +54,84 @@ class Ring {
   }
 }
 
+// ==== ДЕКОР МОРІВ: у кожного моря свій вигляд ====
+function drawDecor(ctx, id, now, W, H) {
+  const t = now / 1000;
+  if (id === 'bay') {
+    // латаття з квітами
+    [[56, 64], [338, 92], [92, 196], [316, 214], [210, 40], [150, 120]].forEach(([x, y], i) => {
+      const b = Math.round(Math.sin(t * 1.2 + i) * 1);
+      ctx.fillStyle = '#1f6b35'; ctx.fillRect(x - 8, y + b, 16, 5); ctx.fillRect(x - 6, y - 2 + b, 12, 2); ctx.fillRect(x - 6, y + 5 + b, 12, 2);
+      ctx.fillStyle = '#2f9a4a'; ctx.fillRect(x - 6, y + 1 + b, 12, 2);
+      ctx.fillStyle = '#0a3d1c'; ctx.fillRect(x, y + b, 2, 3);
+      if (i % 2 === 0) {
+        ctx.fillStyle = '#ffb3d1'; ctx.fillRect(x - 3, y - 4 + b, 7, 3);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 1, y - 6 + b, 3, 2);
+        ctx.fillStyle = '#ffd54f'; ctx.fillRect(x, y - 3 + b, 2, 1);
+      }
+    });
+    // очерет по краях
+    [12, 24, 37, 52, W - 14, W - 27, W - 40, W - 55].forEach((x, i) => {
+      const base = H - 6, h = 46 + (i * 13) % 26, sw = Math.round(Math.sin(t * 1.5 + i) * 2);
+      pxLine(ctx, x, base, x + sw, base - h, '#3f7d3a', 2);
+      ctx.fillStyle = '#7a4b22'; ctx.fillRect(x + sw - 1, base - h - 8, 4, 10);
+      ctx.fillStyle = '#a0673d'; ctx.fillRect(x + sw, base - h - 8, 1, 10);
+    });
+    // бабка
+    const dx = (t * 34) % (W + 60) - 30, dy = 70 + Math.sin(t * 3) * 16;
+    ctx.fillStyle = '#2fd0c0'; ctx.fillRect(Math.round(dx), Math.round(dy), 6, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    const f = Math.floor(t * 20) % 2;
+    ctx.fillRect(Math.round(dx) + 1, Math.round(dy) - 2 + f, 2, 1); ctx.fillRect(Math.round(dx) + 1, Math.round(dy) + 2 - f, 2, 1);
+  } else if (id === 'sea') {
+    // піна хвиль
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    for (let r = 0; r < 6; r++) {
+      const y = 22 + r * 44, off = (t * (30 + r * 6)) % 60;
+      for (let x = -60; x < W; x += 60) { ctx.fillRect(Math.round(x + off), y, 14, 2); ctx.fillRect(Math.round(x + off) + 4, y - 2, 6, 2); }
+    }
+    // бульбашки
+    for (let i = 0; i < 9; i++) {
+      const x = (i * 47 + 23) % W + Math.sin(t * 2 + i) * 3;
+      const y = H - ((t * 22 + i * 37) % H);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(Math.round(x), Math.round(y), 3, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 1, 1);
+    }
+    // медузи
+    [0, 1].forEach(i => {
+      const x = Math.round(100 + i * 190 + Math.sin(t * 0.7 + i) * 22), y = Math.round(150 + i * 40 + Math.sin(t * 1.5 + i) * 8);
+      const p = Math.floor(t * 3 + i) % 2;
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = '#ff96dc'; ctx.fillRect(x - 6, y, 12, 4 + p); ctx.fillRect(x - 4, y - 2, 8, 2);
+      ctx.fillStyle = '#ffc4ee';
+      for (let k = -4; k <= 4; k += 4) ctx.fillRect(x + k + Math.round(Math.sin(t * 4 + k)), y + 5 + p, 1, 6);
+      ctx.globalAlpha = 1;
+    });
+    // корали внизу по краях
+    [[16, '#e8576b'], [34, '#f08a5d'], [W - 20, '#e8576b'], [W - 40, '#f0a35d']].forEach(([x, c], i) => {
+      const y = H - 4, h = 14 + (i % 2) * 8;
+      ctx.fillStyle = c; ctx.fillRect(x, y - h, 3, h); ctx.fillRect(x - 5, y - h + 5, 3, 7); ctx.fillRect(x - 5, y - h + 5, 8, 2);
+      ctx.fillRect(x + 5, y - h + 2, 3, 9); ctx.fillRect(x, y - h + 2, 8, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x, y - h, 1, 3);
+    });
+    // буй
+    const bx = 64, by = 92 + Math.round(Math.sin(t * 1.6) * 2);
+    ctx.fillStyle = '#263238'; ctx.fillRect(bx, by - 16, 2, 8);
+    ctx.fillStyle = '#ffd54f'; ctx.fillRect(bx + 2, by - 16, 6, 3);
+    ctx.fillStyle = '#e53935'; ctx.fillRect(bx - 6, by - 8, 14, 5);
+    ctx.fillStyle = '#fff'; ctx.fillRect(bx - 6, by - 3, 14, 4);
+    ctx.fillStyle = '#e53935'; ctx.fillRect(bx - 5, by + 1, 12, 3);
+    // чайки
+    for (let i = 0; i < 2; i++) {
+      const gx = Math.round((t * (38 + i * 12) + i * 170) % (W + 80) - 40), gy = Math.round(26 + i * 26 + Math.sin(t * 2 + i) * 4);
+      const up = Math.floor(t * 4 + i) % 2;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(gx - 5, gy + (up ? -2 : 0), 4, 1); ctx.fillRect(gx - 2, gy + (up ? -1 : 1), 3, 1);
+      ctx.fillRect(gx + 1, gy + (up ? -1 : 1), 3, 1); ctx.fillRect(gx + 4, gy + (up ? -2 : 0), 4, 1);
+    }
+  }
+}
+
 class FloatText {
   constructor(x, y, text, color = '#fff') { this.x = x; this.y = y; this.text = text; this.color = color; this.life = 80; }
   update() { this.y -= 0.5; this.life--; return this.life > 0; }
@@ -215,7 +293,7 @@ class Game {
   enterBite() {
     this.state = STATE.FIGHT;
     this.fightFish = { progress: 0 };
-    this.fightShown = 0; this.kick = 0;
+    this.fightShown = 0; this.kick = 0; this.autoAcc = 0;
     this.fightNeed = Stats.clicks(this.currentFishType, this.mods);
     this.fightTotal = Stats.time(this.currentFishType, this.mods);
     this.fightRemaining = this.fightTotal;
@@ -225,20 +303,23 @@ class Game {
     this.spawnSplash(this.bobber.x, this.bobber.y, 8, '#fff');
   }
 
-  tapFight() {
+  // auto = true — тап від автотапу (м'якша анімація)
+  tapFight(auto = false) {
     const double = Math.random() < this.mods.doubleTap;
     this.fightFish.progress = Math.min(this.fightNeed, this.fightFish.progress + (double ? 2 : 1));
     this.panelClicks.textContent = this.fightFish.progress;
     this.panelBarFill.style.width = (this.fightFish.progress / this.fightNeed * 100) + '%';
 
     // ривок: вудка згинається, волосінь натягується, екран трусить, риба смикається
-    this.kick = 1;
+    this.kick = auto ? Math.max(this.kick, 0.55) : 1;
     const pos = this.getFightFishPos();
     this.rings.push(new Ring(pos.x, pos.y));
     if (double) this.rings.push(new Ring(pos.x, pos.y, 8));
-    this.spawnSplash(pos.x, pos.y, double ? 8 : 4, double ? '#ffd54f' : this.currentFishType.color);
-    this.spawnSplash(pos.x, pos.y, 3, '#fff');
-    this.panel.classList.remove('tap'); void this.panel.offsetWidth; this.panel.classList.add('tap');
+    this.spawnSplash(pos.x, pos.y, double ? 8 : (auto ? 2 : 4), double ? '#ffd54f' : (auto ? '#ffe14a' : this.currentFishType.color));
+    if (!auto) {
+      this.spawnSplash(pos.x, pos.y, 3, '#fff');
+      this.panel.classList.remove('tap'); void this.panel.offsetWidth; this.panel.classList.add('tap');
+    }
 
     if (this.fightFish.progress >= this.fightNeed) this.winFight();
   }
@@ -248,7 +329,8 @@ class Game {
     const first = !Save.data.index[type.id];
     const rec = Save.data.index[type.id] || (Save.data.index[type.id] = { count: 0 });
     rec.count++;
-    const reward = Math.round(type.points * (1 + this.mods.coins) * sea.coinMul);
+    const dbl = Math.random() < Math.min(0.75, this.mods.doubleCatch);
+    const reward = Math.round(type.points * (1 + this.mods.coins) * sea.coinMul) * (dbl ? 2 : 1);
     const bonus = Math.random() < this.mods.treasure ? reward : 0;
     const xp = Math.round(type.xp * (1 + this.mods.xp) * sea.xpMul);
     Save.data.coins += reward + bonus;
@@ -264,6 +346,7 @@ class Game {
     this.rings.push(new Ring(pos.x, pos.y), new Ring(pos.x, pos.y, 9));
 
     const texts = [['+' + reward, '#ffe082'], ['+' + xp + ' XP', '#8fd3ff']];
+    if (dbl) texts.push([t('doubleReward'), '#ffa7ff']);
     if (bonus) texts.push([t('treasure') + ' +' + bonus, '#ffd54f']);
     if (first) texts.push([t('newFish'), '#8ef07a']);
     if (ups) texts.push([t('levelUp') + ' ' + Save.data.level, '#ff9ef0']);
@@ -434,7 +517,12 @@ class Game {
         const left = this.fightRemaining / this.fightTotal;
         this.panelTimeFill.style.width = (left * 100) + '%';
         this.panel.classList.toggle('danger', left < 0.3);
-        if (this.fightRemaining <= 0) this.failFight();
+        // автотап: підтягує рибу сам
+        if (this.mods.autoTap > 0) {
+          this.autoAcc += this.mods.autoTap * dtMs / 1000;
+          while (this.autoAcc >= 1 && this.state === STATE.FIGHT && this.fightFish) { this.autoAcc -= 1; this.tapFight(true); }
+        }
+        if (this.state === STATE.FIGHT && this.fightRemaining <= 0) this.failFight();
         break;
       }
       case STATE.RESULT:
@@ -478,13 +566,14 @@ class Game {
     });
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     for (let row = 0, y = 30; y < H - 60; y += 30, row++) {
-      const off = (now * 0.02 + row * 11) % 32;
+      const off = (now * 0.02 * (this.sea().wave || 1) + row * 11) % 32;
       for (let x = -32; x < W; x += 32) ctx.fillRect(Math.round(x + off), y, 10, 2);
     }
     const tw = Math.floor(now / 350);
     ctx.fillStyle = 'rgba(255,255,255,0.3)';
     for (let k = 0; k < 24; k++) if ((tw + k) % 6 === 0) ctx.fillRect((k * 53) % W, (k * 37) % (H - 50), 2, 1);
 
+    drawDecor(ctx, this.sea().id, now, W, H);
     for (const a of this.ambientFish) a.draw(ctx);
     for (const r of this.rings) r.draw(ctx);
     this.drawLine(ctx);
