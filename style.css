@@ -262,5 +262,21 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .sea-card > .btn { align-self: center; }
 @media (max-width: 600px) {
   .sea-head { flex-direction: column; }
+
+  /* ===== Досягнення ===== */
+.ach-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 640px; }
+.ach-row { display: flex; align-items: center; gap: 14px; text-align: left; background: #0a1a2c;
+           border: 4px solid #000; box-shadow: inset 0 0 0 2px #2a5f86; padding: 12px; }
+.ach-row.done { box-shadow: inset 0 0 0 3px var(--sand); background: #1d2a1c; }
+.ach-row canvas { image-rendering: pixelated; flex: none; }
+.ach-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ach-info .xpbar.wide { width: 100%; height: 10px; }
+#achToasts { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 100;
+             display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.ach-toast { background: #0c1b2e; border: 4px solid #000; box-shadow: inset 0 0 0 3px #ffd54f; padding: 12px 20px;
+             text-align: center; animation: pop .15s steps(3); }
+.at-title { font-size: 8px; color: #ffd54f; }
+.at-name { font-size: 12px; margin: 6px 0; color: #fff; }
+.at-rew { font-size: 8px; color: #8ef07a; }
   .sea-prev { width: 100%; height: auto; }
 }
