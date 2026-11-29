@@ -12,13 +12,13 @@
 <body>
   <div id="app">
 
+    <!-- Лобі -->
     <div id="menu" class="screen active page">
       <canvas id="menuFish" class="pix" width="96" height="48"></canvas>
       <h1 data-i18n="title"></h1>
       <p class="subtitle" data-i18n="subtitle"></p>
-      <button class="btn" data-go="game" data-i18n="play"></button>
-      <button class="btn blue" data-go="index" data-i18n="fishIndex"></button>
-      <button class="btn blue" data-go="shop" data-i18n="shop"></button>
+      <button class="btn" data-go="slots" data-i18n="play"></button>
+      <button class="btn blue" data-go="index" data-scope="all" data-i18n="fishIndex"></button>
       <button class="btn sand" data-go="howto" data-i18n="howto"></button>
       <button class="btn sand" data-go="settings" data-i18n="settings"></button>
     </div>
@@ -26,8 +26,8 @@
     <div id="howto" class="screen page">
       <h2 data-i18n="howto"></h2>
       <ul class="rules">
-        <li data-i18n="r1"></li><li data-i18n="r2"></li><li data-i18n="r3"></li>
-        <li data-i18n="r4"></li><li data-i18n="r5"></li><li data-i18n="r6"></li>
+        <li data-i18n="r1"></li><li data-i18n="r2"></li><li data-i18n="r3"></li><li data-i18n="r4"></li>
+        <li data-i18n="r5"></li><li data-i18n="r6"></li><li data-i18n="r7"></li>
       </ul>
       <button class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
@@ -42,20 +42,45 @@
       <button class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
 
+    <!-- Слоти -->
+    <div id="slots" class="screen page">
+      <h2 data-i18n="chooseSlot"></h2>
+      <div id="slotList" class="slot-list"></div>
+      <button class="btn sand" data-go="menu" data-i18n="back"></button>
+    </div>
+
+    <!-- Хаб слота -->
+    <div id="hub" class="screen page">
+      <h2 id="hubTitle"></h2>
+      <p id="hubStats"></p>
+      <p><i class="coin"></i> <b id="hubCoins">0</b></p>
+      <canvas id="hubPreview" class="preview pix" width="160" height="100"></canvas>
+      <button class="btn" data-go="game" data-i18n="goFish"></button>
+      <button id="hubUpg" class="btn blue" data-go="tree" data-i18n="upgrades"></button>
+      <button class="btn blue" data-go="index" data-scope="slot" data-i18n="fishIndex"></button>
+      <button class="btn sand" data-go="slots" data-i18n="back"></button>
+    </div>
+
+    <!-- Дерево прокачки -->
+    <div id="tree" class="screen page">
+      <h2 data-i18n="upgrades"></h2>
+      <p><i class="coin"></i> <b id="treeCoins">0</b></p>
+      <canvas id="treePreview" class="preview small pix" width="160" height="100"></canvas>
+      <div class="tree-scroll"><div id="treeBox" class="tree"></div></div>
+      <div id="treeInfo" class="tree-info"></div>
+      <button class="btn sand" data-go="hub" data-i18n="back"></button>
+    </div>
+
+    <!-- Індекс риб -->
     <div id="index" class="screen page">
       <h2 data-i18n="fishIndex"></h2>
+      <p id="indexScope" class="gold"></p>
       <p><span data-i18n="found"></span>: <b id="indexCount">0</b></p>
       <div id="indexGrid" class="grid"></div>
-      <button class="btn sand" data-go="menu" data-i18n="back"></button>
+      <button id="indexBack" class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
 
-    <div id="shop" class="screen page">
-      <h2 data-i18n="shop"></h2>
-      <p><i class="coin"></i> <b id="shopCoins">0</b></p>
-      <div id="shopList" class="shop-list"></div>
-      <button class="btn sand" data-go="menu" data-i18n="back"></button>
-    </div>
-
+    <!-- Гра -->
     <div id="game" class="screen">
       <div id="hud">
         <span id="clock"></span>
@@ -72,7 +97,7 @@
           <div class="fp-time"><div class="fp-time-fill" id="fpTimeFill"></div></div>
           <div class="fp-hint" id="fpHint"></div>
         </div>
-        <button id="menuBtn" class="btn small sand" data-go="menu" data-i18n="menu"></button>
+        <button id="menuBtn" class="btn small sand" data-go="hub" data-i18n="menu"></button>
       </div>
     </div>
 
@@ -81,6 +106,7 @@
   <script src="config.js"></script>
   <script src="i18n.js"></script>
   <script src="fish.js"></script>
+  <script src="rig.js"></script>
   <script src="game.js"></script>
   <script src="main.js"></script>
 </body>
