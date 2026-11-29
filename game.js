@@ -73,6 +73,7 @@ class Game {
     this.panelBarFill = document.getElementById('fpBarFill');
     this.panelTimeFill = document.getElementById('fpTimeFill');
     this.panelHint = document.getElementById('fpHint');
+    this.panelRarity = document.getElementById('fpRarity');
 
     this.boundLoop = this.loop.bind(this);
     this.boundCanvasDown = this.onCanvasDown.bind(this);
@@ -200,16 +201,25 @@ class Game {
     rec.count++;
     const reward = Math.round(type.points * (1 + this.mods.coins));
     const bonus = Math.random() < this.mods.treasure ? reward : 0;
+    const xp = Math.round(type.xp * (1 + this.mods.xp));
     Save.data.coins += reward + bonus;
     Save.data.total++;
+    const ups = Level.add(xp);
     Save.data.minutes = this.gameMinutes;
     Save.save();
 
     this.spawnSplash(pos.x, pos.y, 14, type.color);
-    let dy = 14;
-    this.floatTexts.push(new FloatText(pos.x, pos.y - dy, '+' + reward, '#ffe082'));
-    if (bonus) { dy += 14; this.floatTexts.push(new FloatText(pos.x, pos.y - dy, t('treasure') + ' +' + bonus, '#ffd54f')); }
-    if (first) { dy += 14; this.floatTexts.push(new FloatText(pos.x, pos.y - dy, t('newFish'), '#8ef07a')); }
+    const texts = [['+' + reward, '#ffe082'], ['+' + xp + ' XP', '#8fd3ff']];
+    if (bonus) texts.push([t('treasure') + ' +' + bonus, '#ffd54f']);
+    if (first) texts.push([t('newFish'), '#8ef07a']);
+    if (ups) texts.push([t('levelUp') + ' ' + Save.data.level, '#ff9ef0']);
+    const base = Math.max(pos.y - 14, 14 + (texts.length - 1) * 13);
+    texts.forEach((tx, i) => this.floatTexts.push(new FloatText(pos.x, base - i * 13, tx[0], tx[1])));
+    if (ups) {
+      this.spawnSplash(this.boat.x, this.boat.y - 20, 24, '#ffd54f');
+      const chip = document.getElementById('lvlChip');
+      chip.classList.add('flash'); setTimeout(() => chip.classList.remove('flash'), 900);
+    }
     this.updateHUD();
 
     this.hideFightPanel('win');
@@ -247,6 +257,10 @@ class Game {
     ic.clearRect(0, 0, this.panelIcon.width, this.panelIcon.height);
     drawSprite(ic, type.sprite, this.panelIcon.width / 2, this.panelIcon.height / 2, 3, type.color);
     this.panelName.textContent = fishName(type);
+    const col = RARITY[type.rarity].color;
+    this.panelRarity.textContent = t('r_' + type.rarity);
+    this.panelRarity.style.color = col;
+    this.panel.style.setProperty('--rarity', col);
     this.panelClicks.textContent = '0';
     this.panelNeed.textContent = this.fightNeed;
     this.panelBarFill.style.width = '0%';
@@ -264,8 +278,11 @@ class Game {
 
   // ====== HUD ======
   updateHUD() {
-    document.getElementById('coins').textContent = Save.data.coins;
-    document.getElementById('caught').textContent = Save.data.total;
+    const d = Save.data;
+    document.getElementById('coins').textContent = d.coins;
+    document.getElementById('caught').textContent = d.total;
+    document.getElementById('lvl').textContent = d.level;
+    document.getElementById('xpFill').style.width = Level.pct(d) + '%';
   }
 
   updateClockHUD(force = false) {
@@ -275,7 +292,14 @@ class Game {
     const day = Math.floor(totalMin / 1440) + 1;
     const hour = Math.floor((totalMin % 1440) / 60), min = totalMin % 60;
     document.getElementById('clock').textContent =
-      `${t('day')} ${day} ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+      `${t('day')} ${day}  ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+    const icon = hour >= 6 && hour < 20 ? 'sun' : 'moon';
+    if (force || icon !== this._clockIcon) {
+      this._clockIcon = icon;
+      const c = document.getElementById('clockIcon'), x = c.getContext('2d');
+      x.clearRect(0, 0, c.width, c.height);
+      x.drawImage(iconCanvas(icon, icon === 'sun' ? '#ffd54f' : '#cfe3ff', 3), 0, 0);
+    }
   }
 
   spawnAmbient() {
@@ -338,7 +362,6 @@ class Game {
     const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
     const now = performance.now();
 
-    // ніч: 0..1
     const h = (this.gameMinutes / 60) % 24;
     let n = 0;
     if (h >= 21 || h < 4) n = 1;
@@ -346,15 +369,25 @@ class Game {
     else if (h < 6) n = (6 - h) / 2;
     this.nightK = n;
 
+    // вода: смуги з дизерингом на стиках
     const bands = ['#2a80a8', '#237396', '#1d6688', '#185a7a', '#144e6c', '#10425e'];
     const bh = H / bands.length;
-    bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, Math.floor(i * bh), W, Math.ceil(bh)); });
-
+    bands.forEach((c, i) => {
+      const y = Math.floor(i * bh);
+      ctx.fillStyle = c; ctx.fillRect(0, y, W, Math.ceil(bh));
+      if (i > 0) {
+        ctx.fillStyle = bands[i - 1];
+        for (let x = 0; x < W; x += 8) { ctx.fillRect(x, y, 4, 2); ctx.fillRect(x + 4, y + 2, 4, 2); }
+      }
+    });
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     for (let row = 0, y = 30; y < H - 60; y += 30, row++) {
       const off = (now * 0.02 + row * 11) % 32;
       for (let x = -32; x < W; x += 32) ctx.fillRect(Math.round(x + off), y, 10, 2);
     }
+    const tw = Math.floor(now / 350);
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    for (let k = 0; k < 24; k++) if ((tw + k) % 6 === 0) ctx.fillRect((k * 53) % W, (k * 37) % (H - 50), 2, 1);
 
     for (const a of this.ambientFish) a.draw(ctx);
     this.drawLine(ctx);
@@ -371,28 +404,38 @@ class Game {
     else if (this.state === STATE.WAITING) pxText(ctx, t('hintWait'), W / 2, 22, 'rgba(255,255,255,0.8)');
   }
 
+  rigActive() { return this.state === STATE.CASTING || this.state === STATE.WAITING || this.state === STATE.FIGHT; }
+
   drawLine(ctx) {
-    if (this.state === STATE.IDLE) return;
+    if (!this.rigActive()) return;
     let ex = this.bobber.x, ey = this.bobber.y - 3;
-    if (this.state === STATE.FIGHT && this.fightFish) { const p = this.getFightFishPos(); ex = p.x; ey = p.y; }
+    if (this.state === STATE.FIGHT && this.fightFish) { const p = this.getFightFishPos(); ex = p.x; ey = p.y - 13; }
     pxLine(ctx, this.rodTip.x, this.rodTip.y, ex, ey, LINE_COLORS[this.look.line]);
   }
 
   drawBobber(ctx) {
-    const bx = Math.round(this.bobber.x);
-    if (this.state === STATE.IDLE) {
+    if (!this.rigActive()) {
       ctx.fillStyle = '#fff';
       ctx.fillRect(Math.round(this.rodTip.x) - 1, Math.round(this.rodTip.y) - 1, 3, 3);
       return;
     }
-    const y = Math.round(this.bobber.y + Math.sin(this.bobberPhase * 2) * 2);
+    // під час бою поплавок іде разом із рибою
+    let bx = Math.round(this.bobber.x), by = this.bobber.y;
+    const fighting = this.state === STATE.FIGHT && this.fightFish;
+    if (fighting) {
+      const p = this.getFightFishPos();
+      bx = Math.round(p.x); by = p.y - 10;
+      pxLine(ctx, bx, Math.round(by) + 3, bx, Math.round(p.y), 'rgba(255,255,255,0.5)');
+    }
+    const y = Math.round(by + Math.sin(this.bobberPhase * (fighting ? 5 : 2)) * 2);
     const rr = (Math.sin(this.bobberPhase * 1.2) + 1) / 2;
     const w = Math.round(10 + rr * 12);
     ctx.fillStyle = `rgba(255,255,255,${0.5 - rr * 0.35})`;
     ctx.fillRect(bx - w / 2, y + 3, w, 1); ctx.fillRect(bx - w / 4, y + 5, w / 2, 1);
     const col = BOBBER_COLORS[this.look.bait];
     if (this.look.bait >= 3) { ctx.globalAlpha = 0.25; ctx.fillStyle = col; ctx.fillRect(bx - 6, y - 7, 13, 12); ctx.globalAlpha = 1; }
-    ctx.fillStyle = '#222'; ctx.fillRect(bx, y - 8, 1, 4);
+    ctx.fillStyle = '#111'; ctx.fillRect(bx - 3, y - 5, 7, 8);
+    ctx.fillStyle = '#222'; ctx.fillRect(bx, y - 9, 1, 4);
     ctx.fillStyle = col; ctx.fillRect(bx - 2, y - 4, 5, 3);
     ctx.fillStyle = '#fff'; ctx.fillRect(bx - 2, y - 1, 5, 3);
   }
