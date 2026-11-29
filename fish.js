@@ -1,47 +1,93 @@
-// Фонові риби, які просто плавають для атмосфери
+// Піксельні спрайти (дивляться вправо): b — тіло, d — хвіст, w — черево, e — око
+const SPRITES = {
+  round: [
+    '...bbbbb....',
+    'd.bbbbbbbb..',
+    'ddbbbbbbbeb.',
+    'ddbbbbbbbbbb',
+    'd.wwwwwwww..',
+    '...wwwww....',
+  ],
+  long: [
+    'd......bbbb.....',
+    'dd.bbbbbbbbbbbb.',
+    'dddbbbbbbbbbbebb',
+    'dd.wwwwwwwwwwww.',
+    'd......wwww.....',
+  ],
+  fat: [
+    '....bbbbb...',
+    '..bbbbbbbbb.',
+    'd.bbbbbbbbbb',
+    'ddbbbbbbbebb',
+    'ddbbbbbbbbbb',
+    'd.wwwwwwwww.',
+    '..wwwwwwww..',
+    '....wwww....',
+  ],
+};
+
+const _shade = {};
+function shade(hex, k) {
+  const key = hex + k;
+  if (_shade[key]) return _shade[key];
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (k < 1) { r *= k; g *= k; b *= k; }
+  else { const m = k - 1; r += (255 - r) * m; g += (255 - g) * m; b += (255 - b) * m; }
+  return (_shade[key] = 'rgb(' + [r, g, b].map(Math.round).join(',') + ')');
+}
+
+function drawSprite(ctx, name, cx, cy, px, color, dir = 1, silhouette = false) {
+  const rows = SPRITES[name];
+  const w = rows[0].length, h = rows.length;
+  const ox = Math.round(cx - (w * px) / 2), oy = Math.round(cy - (h * px) / 2);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = rows[y][dir > 0 ? x : w - 1 - x];
+      if (c === '.') continue;
+      ctx.fillStyle = silhouette ? '#16243a'
+        : c === 'b' ? color : c === 'd' ? shade(color, 0.6) : c === 'w' ? shade(color, 1.45) : '#111';
+      ctx.fillRect(ox + x * px, oy + y * px, px, px);
+    }
+  }
+}
+
+function spriteCanvas(type, px, silhouette) {
+  const rows = SPRITES[type.sprite];
+  const c = document.createElement('canvas');
+  c.width = rows[0].length * px;
+  c.height = rows.length * px;
+  drawSprite(c.getContext('2d'), type.sprite, c.width / 2, c.height / 2, px, type.color, 1, silhouette);
+  return c;
+}
+
+// Фонові риби для атмосфери
 class AmbientFish {
   constructor(canvas, type) {
     this.canvas = canvas;
     this.type = type;
     this.respawn();
   }
-
   respawn() {
     const fromLeft = Math.random() < 0.5;
     this.x = fromLeft ? -30 : this.canvas.width + 30;
-    this.y = 80 + Math.random() * (this.canvas.height - 200);
+    this.y = 50 + Math.random() * (this.canvas.height - 150);
     this.dir = fromLeft ? 1 : -1;
-    this.speed = 0.3 + Math.random() * 0.5;
-    this.size = 10 + Math.random() * 6;
-    this.color = this.type.color;
+    this.speed = 0.2 + Math.random() * 0.3;
+    this.px = Math.random() < 0.5 ? 1 : 2;
     this.wobble = Math.random() * Math.PI * 2;
   }
-
   update(dt) {
     this.x += this.dir * this.speed * dt;
     this.wobble += 0.04 * dt;
-    this.y += Math.sin(this.wobble) * 0.2 * dt;
-
+    this.y += Math.sin(this.wobble) * 0.1 * dt;
     if (this.dir > 0 && this.x > this.canvas.width + 40) this.respawn();
     if (this.dir < 0 && this.x < -40) this.respawn();
   }
-
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.scale(this.dir, 1);
-    ctx.globalAlpha = 0.55;
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-this.size, 0);
-    ctx.lineTo(-this.size * 1.6, -this.size * 0.5);
-    ctx.lineTo(-this.size * 1.6, this.size * 0.5);
-    ctx.closePath();
-    ctx.fill();
+    ctx.globalAlpha = 0.5;
+    drawSprite(ctx, this.type.sprite, this.x, this.y, this.px, this.type.color, this.dir);
     ctx.globalAlpha = 1;
-    ctx.restore();
   }
 }
