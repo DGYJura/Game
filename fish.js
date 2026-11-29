@@ -106,6 +106,10 @@ const ICONS = {
   hook:  ['...xx...','...x....','...x....','...x....','...x.x..','x..x.x..','.x.xx...','..xx....'],
   boat:  ['...x....','...xx...','...xxx..','...x....','xxxxxxxx','.xxxxxx.','..xxxx..','........'],
   star:  ['...xx...','...xx...','xxxxxxxx','.xxxxxx.','..xxxx..','..xxxx..','.xx..xx.','.x....x.'],
+  bolt:  ['....xx..','...xx...','..xx....','.xxxxxx.','...xx...','..xx....','.xx.....','.x......'],
+  gem:   ['..xxxx..','.xkxxkx.','xxxxxxxx','xkxxxxkx','.xkxxkx.','..xkkx..','...xx...','........'],
+  clock: ['..xxxx..','.xkkkkx.','xkkxkkkx','xkkxkkkx','xkkxxxkx','xkkkkkkx','.xkkkkx.','..xxxx..'],
+  net:   ['xxxxxxxx','x.x..x.x','xxxxxxxx','x.x..x.x','xxxxxxxx','x.x..x.x','xxxxxxxx','.x.xx.x.'],
 };
 function iconCanvas(name, color, px) {
   const rows = ICONS[name];
