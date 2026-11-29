@@ -205,3 +205,41 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .fp-bar-fill  { background: repeating-linear-gradient(90deg, #5ad1e6 0 8px, #2fa3c4 8px 10px); }
 .fp-time-fill { background: repeating-linear-gradient(90deg, #ffb84a 0 8px, #d9822a 8px 10px); }
 .fp-hint { color: #fff; animation: flash .4s steps(2) infinite alternate; }
+
+/* ===== v4: анімація тапу, моря ===== */
+/* пульс панелі при кожному тапі */
+@keyframes tapPulse {
+  from { transform: translate(-50%, -50%) scale(1.08); }
+  to   { transform: translate(-50%, -50%) scale(1); }
+}
+.fight-panel.tap { animation: tapPulse .12s steps(2); }
+.fight-panel.tap .fp-bar-fill { filter: brightness(1.6); }
+.fight-panel.tap #fpIcon { transform: translateY(-3px); }
+/* час майже вичерпано — панель червоніє й тремтить */
+@keyframes shake { from { margin-left: -2px; } to { margin-left: 2px; } }
+.fight-panel.danger { --rc: #e0524a; animation: shake .08s steps(2) infinite alternate; }
+.fight-panel.danger .fp-time-fill { background: repeating-linear-gradient(90deg, #ff5a4a 0 8px, #c0281c 8px 10px); }
+.fight-panel.danger.tap { animation: tapPulse .12s steps(2); }
+
+.sea-chip b { color: #8fd3ff; }
+.sea-line { color: #8fd3ff; }
+.btn.small.on { filter: none; }
+
+.sea-list { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 680px; }
+.sea-card { display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: left;
+            background: #0a1a2c; border: 4px solid #000; box-shadow: inset 0 0 0 2px #2a5f86; padding: 14px; }
+.sea-card.cur { box-shadow: inset 0 0 0 3px #7bd16a; }
+.sea-card.locked .sea-prev { filter: grayscale(.7) brightness(.7); }
+.sea-head { display: flex; gap: 14px; align-items: flex-start; }
+.sea-prev { width: 120px; height: 64px; flex: none; border: 4px solid #000; }
+.sea-info { flex: 1; }
+.sea-bonus { font-size: 8px; line-height: 1.7; color: #8ef07a; }
+.sea-fish { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; background: #0f2238; border: 3px solid #000; padding: 4px 8px; }
+.fchip canvas { image-rendering: pixelated; }
+.fchip-name { font-size: 7px; line-height: 1.4; }
+.sea-card > .btn { align-self: center; }
+@media (max-width: 600px) {
+  .sea-head { flex-direction: column; }
+  .sea-prev { width: 100%; height: auto; }
+}
