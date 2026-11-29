@@ -38,6 +38,7 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 }
 .btn.blue { --c: #2f7fc1; --cd: #1b4f80; --cl: #7fbbea; }
 .btn.sand { --c: #c9983f; --cd: #7d5a1f; --cl: #f0cf7a; }
+.btn.red  { --c: #c0392b; --cd: #7b1f16; --cl: #ee7a6e; }
 .btn.on   { --c: #4aa23a; --cd: #2a6a22; --cl: #7bd16a; }
 .btn.small { font-size: 9px; padding: 10px 14px; min-width: 0; }
 .btn:hover { filter: brightness(1.12); }
@@ -73,6 +74,43 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .pips { display: flex; gap: 4px; }
 .pip { width: 14px; height: 14px; background: #16243a; border: 2px solid #000; }
 .pip.on { background: var(--sand); box-shadow: inset -2px -2px 0 var(--sand-d); }
+
+.gold { color: #ffd54f; }
+.dim { color: #8fb4d0; }
+.btn.alert { position: relative; }
+.btn.alert::after { content: '!'; position: absolute; top: -12px; right: -12px; width: 24px; height: 24px; line-height: 20px;
+  background: #d9453d; border: 4px solid var(--ink); color: #fff; font-size: 10px; animation: blink .5s steps(2) infinite alternate; }
+
+/* ---- Слоти ---- */
+.slot-list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; }
+.slot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left;
+            background: #0a1a2c; border: 4px solid #000; box-shadow: inset 0 0 0 2px #2a5f86; padding: 16px; }
+.slot-row.empty { opacity: .85; }
+.slot-btns { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- Хаб і прев'ю ---- */
+.preview { width: 480px; max-width: 100%; border: 4px solid #000; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+.preview.small { width: 320px; }
+
+/* ---- Дерево ---- */
+.tree-scroll { width: 100%; overflow-x: auto; padding: 8px 0; }
+.tree { position: relative; margin: 0 auto; }
+.tree svg { position: absolute; left: 0; top: 0; }
+.node { position: absolute; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+        background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.node:focus-visible .nbox { outline: 4px solid #fff; }
+.nbox { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+        background: #0a1a2c; border: 4px solid #000; box-shadow: inset 0 0 0 2px #2a5f86; }
+.node.own .nbox { background: #1d3320; box-shadow: inset 0 0 0 3px var(--sand); }
+.node.avail .nbox { box-shadow: inset 0 0 0 3px #7bd16a; }
+.node.afford .nbox { animation: blink .6s steps(2) infinite alternate; }
+.node.locked { opacity: .55; cursor: default; }
+.node.sel .nbox { outline: 4px solid #fff; }
+.node.pop .nbox { animation: bought .35s steps(4); }
+.nlabel { font-size: 7px; line-height: 1.5; text-align: center; max-width: 112px; }
+@keyframes bought { from { transform: scale(1.5); } to { transform: scale(1); } }
+.tree-info { width: 100%; max-width: 560px; min-height: 120px; background: #0a1a2c; border: 4px solid #000;
+             box-shadow: inset 0 0 0 2px #2a5f86; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 /* ---- Гра ---- */
 #hud { display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -114,6 +152,6 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
   h1 { font-size: 22px; } h2 { font-size: 15px; }
   .btn { min-width: 200px; font-size: 10px; }
   #hud { font-size: 8px; }
-  .shop-row { flex-direction: column; align-items: stretch; }
+  .slot-row { flex-direction: column; align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
