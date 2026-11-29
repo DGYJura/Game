@@ -278,5 +278,45 @@ h2 { font-size: 20px; color: var(--sand); text-shadow: 3px 3px 0 var(--ink); }
 .at-title { font-size: 8px; color: #ffd54f; }
 .at-name { font-size: 12px; margin: 6px 0; color: #fff; }
 .at-rew { font-size: 8px; color: #8ef07a; }
+
+/* ===== ПК + телефон ===== */
+html, body { height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+.btn, .node, .canvas-wrap, .fight-panel { touch-action: manipulation; }
+.page.active { max-height: 100vh; max-height: 100dvh; }
+
+/* Екран гри: завжди влізає у вікно (враховуємо висоту панелі зверху) */
+#game { width: min(100%, calc((100vh - 70px) * 4 / 3)); width: min(100%, calc((100dvh - 70px) * 4 / 3)); margin: 0 auto; }
+
+/* Великі екрани: ширше меню */
+@media (min-width: 1100px) and (min-height: 800px) {
+  #app { width: 960px; }
+  .page.active { min-height: 640px; }
+  h1 { font-size: 40px; }
+  .preview { width: 560px; }
+  .sea-list, .ach-list { max-width: 800px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+/* Наведення мишкою (тільки пристрої з мишею) */
+@media (hover: hover) {
+  .node.avail:hover .nbox, .node.own:hover .nbox { filter: brightness(1.3); }
+  .node.locked:hover { opacity: .8; }
+  .sea-card:hover, .ach-row:hover, .slot-row:hover { filter: brightness(1.08); }
+  .btn { transition: filter .08s; }
+}
+
+/* Скролбари в піксельному стилі */
+.page.active, .tree-scroll { scrollbar-width: thin; scrollbar-color: #2a5f86 #07101c; }
+.page.active::-webkit-scrollbar, .tree-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.page.active::-webkit-scrollbar-track, .tree-scroll::-webkit-scrollbar-track { background: #07101c; }
+.page.active::-webkit-scrollbar-thumb, .tree-scroll::-webkit-scrollbar-thumb { background: #2a5f86; border: 2px solid #07101c; }
+
+/* Низькі екрани (телефон у горизонтальному режимі, малий ноутбук) */
+@media (max-height: 560px) {
+  .page.active { min-height: 0; padding: 14px 16px; gap: 10px; }
+  h1 { font-size: 22px; } h2 { font-size: 14px; }
+  .preview { width: 280px; }
+}
   .sea-prev { width: 100%; height: auto; }
 }
