@@ -20,21 +20,32 @@ function rodTipOf(look, bx, by) {
 // Малює човен з рибалкою та вудкою. Повертає кінчик вудки.
 function drawRig(ctx, bx, by, look, time, nightK) {
   bx = Math.round(bx);
-  const bt = look.boat;
-  const w = 28 + (bt >= 1 ? 3 : 0);
+  const bt = look.boat, w = 28 + (bt >= 1 ? 3 : 0), K = '#1a0f08';
 
+  // тінь і брижі
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(bx - w - 2, by + 14, 2 * w + 4, 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (const s of [-1, 1]) {
+    const x = bx + s * (w + 5) + Math.round(Math.sin(time / 400 + s) * 2);
+    ctx.fillRect(x - 4, by + 12, 8, 1); ctx.fillRect(x - 2, by + 15, 5, 1);
+  }
 
   if (bt >= 3) { // піна й мотор
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    for (let i = 0; i < 4; i++) ctx.fillRect(bx - w - 6 - Math.round((time * 0.03 + i * 9) % 30), by + 9 + (i % 2) * 3, 3, 2);
-    ctx.fillStyle = '#455a64'; ctx.fillRect(bx - w - 6, by - 2, 7, 9);
-    ctx.fillStyle = '#263238'; ctx.fillRect(bx - w - 4, by + 7, 3, 6);
+    for (let i = 0; i < 4; i++) ctx.fillRect(bx - w - 8 - Math.round((time * 0.03 + i * 9) % 30), by + 9 + (i % 2) * 3, 3, 2);
+    ctx.fillStyle = K; ctx.fillRect(bx - w - 8, by - 4, 9, 13);
+    ctx.fillStyle = '#455a64'; ctx.fillRect(bx - w - 7, by - 3, 7, 9);
+    ctx.fillStyle = '#263238'; ctx.fillRect(bx - w - 5, by + 6, 3, 6);
   }
 
+  // корпус з контуром
+  ctx.fillStyle = K; ctx.fillRect(bx - w - 1, by - 1, 2 * w + 2, 10); ctx.fillRect(bx - w + 5, by + 8, 2 * w - 10, 7);
   ctx.fillStyle = HULL_COLORS[bt]; ctx.fillRect(bx - w, by, 2 * w, 8); ctx.fillRect(bx - w + 6, by + 8, 2 * w - 12, 5);
-  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(bx - w, by + 6, 2 * w, 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx - w, by, 2 * w, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(bx - w, by + 2, 2 * w, 1); ctx.fillRect(bx - w, by + 5, 2 * w, 1); ctx.fillRect(bx - w + 6, by + 10, 2 * w - 12, 1);
+  ctx.fillStyle = K; ctx.fillRect(bx - w - 4, by - 4, 2 * w + 8, 6);
   ctx.fillStyle = GUN_COLORS[bt]; ctx.fillRect(bx - w - 3, by - 3, 2 * w + 6, 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx - w - 3, by - 3, 2 * w + 6, 1);
   if (bt >= 1) { ctx.fillStyle = '#90a4ae'; for (let i = -w + 6; i < w - 4; i += 12) ctx.fillRect(bx + i, by + 3, 2, 2); }
 
   if (bt >= 4) { // прапор
@@ -52,7 +63,11 @@ function drawRig(ctx, bx, by, look, time, nightK) {
 
   // рибалка
   ctx.fillStyle = '#1976d2'; ctx.fillRect(bx - 14, by - 12, 10, 9);
-  ctx.fillStyle = '#ffcc80'; ctx.fillRect(bx - 12, by - 19, 6, 6);
+  ctx.fillStyle = '#1459a3'; ctx.fillRect(bx - 14, by - 6, 10, 3);
+  ctx.fillStyle = '#1565c0'; ctx.fillRect(bx - 5, by - 11, 6, 3);
+  ctx.fillStyle = '#ffcc80'; ctx.fillRect(bx + 1, by - 11, 2, 2);
+  ctx.fillRect(bx - 12, by - 19, 6, 6);
+  ctx.fillStyle = '#111'; ctx.fillRect(bx - 8, by - 17, 1, 1);
   ctx.fillStyle = HAT_COLORS[look.skill]; ctx.fillRect(bx - 13, by - 22, 8, 3); ctx.fillRect(bx - 7, by - 20, 4, 1);
 
   // вудка
