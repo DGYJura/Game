@@ -181,9 +181,18 @@ document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click',
 
 function renderTree() {
   const CW = 120, CH = 96, d = Save.data;
-  const nodes = CONFIG.tree.filter(n => n.tab === treeTab);
-  const rows = treeTab === 'coins' ? 5 : 3, rootRow = treeTab === 'coins' ? 2 : 1;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === treeTab));
+  const isStats = treeTab === 'stats';
+  $('treeWrap').classList.toggle('hidden', isStats);
+  $('statsBox').classList.toggle('hidden', !isStats);
+  if (isStats) {
+    $('treeCoins').textContent = d.coins; $('treeSp').textContent = d.sp;
+    drawPreview($('treePreview'));
+    renderStats();
+    return;
+  }
+  const nodes = CONFIG.tree.filter(n => n.tab === treeTab);
+  const rows = Math.max(...nodes.map(n => n.row)) + 1, rootRow = Math.floor(rows / 2);
 
   const box = $('treeBox');
   box.innerHTML = '';
