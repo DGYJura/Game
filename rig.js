@@ -15,6 +15,8 @@ const Look = {
       auto: Stats.tier('auto'), net: Stats.tier('net'), tempo: Stats.tier('tempo'),
       luck: Stats.tier('luck'), merch: Stats.tier('merch'), xp: Stats.tier('xp'),
       instinct: Stats.tier('instinct'),
+      charm: Stats.tier('charm'), lure: Stats.tier('lure'),
+      sailor: Stats.tier('sailor'), hunter: Stats.tier('hunter'),
       total: CONFIG.tree.filter(n => o[n.id]).length,   // усього куплених вузлів
     };
   },
@@ -30,7 +32,7 @@ function drawRig(ctx, bx, by, look, time, nightK, bend = 0) {
   bx = Math.round(bx);
   const bt = look.boat, w = 28 + (bt >= 1 ? 3 : 0), K = '#1a0f08';
   // стадія човна: росте разом з усіма куплені вузлами (0..4)
-  const stage = Math.min(4, Math.floor((look.total || 0) / 9));
+  const stage = Math.min(4, Math.floor((look.total || 0) / 14));
 
   // тінь і брижі
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(bx - w - 2, by + 14, 2 * w + 4, 4);
@@ -81,6 +83,34 @@ function drawRig(ctx, bx, by, look, time, nightK, bend = 0) {
   }
   // кольоровий камінь на носі (гілка «Удача»)
   if (look.luck > 0) { ctx.fillStyle = '#ff9ef0'; ctx.fillRect(bx + w - 14, by + 2, 3, 3); ctx.fillStyle = '#fff'; ctx.fillRect(bx + w - 14, by + 2, 1, 1); }
+
+  // конюшини на борту (гілка «Талісмани»)
+  for (let i = 0; i < (look.charm || 0); i++) {
+    const cx = bx - 18 + i * 8, cy = by + 2;
+    ctx.fillStyle = K; ctx.fillRect(cx - 1, cy - 1, 7, 7);
+    ctx.fillStyle = '#4fc15a'; ctx.fillRect(cx, cy, 2, 2); ctx.fillRect(cx + 3, cy, 2, 2); ctx.fillRect(cx, cy + 3, 2, 2); ctx.fillRect(cx + 3, cy + 3, 2, 2);
+    ctx.fillStyle = '#a6f0a0'; ctx.fillRect(cx, cy, 1, 1);
+    ctx.fillStyle = '#2b7a36'; ctx.fillRect(cx + 2, cy + 2, 1, 1);
+  }
+  // рятувальне коло (гілка «Морський вовк»)
+  if (look.sailor > 0) {
+    const rx = bx + w - 30, ry = by + 1;
+    ctx.fillStyle = K; ctx.fillRect(rx - 1, ry - 1, 9, 9);
+    ctx.fillStyle = '#e53935'; ctx.fillRect(rx, ry, 7, 7);
+    ctx.fillStyle = '#fff'; ctx.fillRect(rx, ry, 2, 2); ctx.fillRect(rx + 5, ry + 5, 2, 2);
+    ctx.fillStyle = HULL_COLORS[bt]; ctx.fillRect(rx + 2, ry + 2, 3, 3);
+    if (look.sailor >= 4) { ctx.fillStyle = '#ffd54f'; ctx.fillRect(rx + 3, ry + 3, 1, 1); }
+  }
+  // скринька з місячною принадою (гілка «Принада подій»)
+  if (look.lure > 0) {
+    const lx = bx + w - 22, ly = by - 8;
+    ctx.globalAlpha = 0.10 + 0.05 * look.lure + 0.05 * Math.sin(time / 300);
+    ctx.fillStyle = '#cfe3ff'; ctx.fillRect(lx - 4, ly - 6, 16, 14);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = K; ctx.fillRect(lx - 1, ly - 1, 9, 6);
+    ctx.fillStyle = '#37474f'; ctx.fillRect(lx, ly, 7, 4);
+    ctx.fillStyle = Math.floor(time / 400) % 2 ? '#cfe3ff' : '#8fb4d0'; ctx.fillRect(lx + 2, ly - 2, 3, 2);
+  }
 
   // стадія 1+: каюта; 2+: з віконцем і дахом
   if (stage >= 1) {
@@ -148,6 +178,12 @@ function drawRig(ctx, bx, by, look, time, nightK, bend = 0) {
   ctx.fillRect(bx - 12 - lean, by - 19, 6, 6);
   ctx.fillStyle = '#111'; ctx.fillRect(bx - 8 - lean, by - 17, 1, 1);
   ctx.fillStyle = HAT_COLORS[look.skill]; ctx.fillRect(bx - 13 - lean, by - 22, 8, 3); ctx.fillRect(bx - 7 - lean, by - 20, 4, 1);
+  // окуляри нічного бачення (гілка «Нічний мисливець»)
+  if (look.hunter > 0) {
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(bx - 13 - lean, by - 18, 8, 3);
+    ctx.fillStyle = look.hunter >= 3 ? '#7fffd4' : '#4fb89a';
+    ctx.fillRect(bx - 12 - lean, by - 18, 2, 2); ctx.fillRect(bx - 8 - lean, by - 18, 2, 2);
+  }
 
   // вудка: вигинається дугою, коли риба тягне
   const rest = rodTipOf(look, bx, by, 0);
