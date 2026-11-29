@@ -82,10 +82,14 @@
       <div class="tabs">
         <button class="btn small blue tab" data-tab="coins" data-i18n="tabCoins"></button>
         <button class="btn small blue tab" data-tab="level" data-i18n="tabLevel"></button>
+        <button class="btn small blue tab" data-tab="stats" data-i18n="tabStats"></button>
       </div>
       <canvas id="treePreview" class="preview small pix" width="160" height="100"></canvas>
-      <div class="tree-scroll"><div id="treeBox" class="tree"></div></div>
-      <div id="treeInfo" class="tree-info"></div>
+      <div id="treeWrap" class="tree-wrap">
+        <div class="tree-scroll"><div id="treeBox" class="tree"></div></div>
+        <div id="treeInfo" class="tree-info"></div>
+      </div>
+      <div id="statsBox" class="stats-box hidden"></div>
       <button class="btn sand" data-go="hub" data-i18n="back"></button>
     </div>
 
