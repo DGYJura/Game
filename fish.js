@@ -28,6 +28,26 @@ const SPRITES = {
     '..wwwwwwww..',
     '....wwww....',
   ],
+  // камбала — плоска
+  flat: [
+    '....dddd....',
+    '..bbbbbbbb..',
+    'dbbbbbbbbbeb',
+    'dbbbbbbbbbbb',
+    '..wwwwwwww..',
+    '....wwww....',
+  ],
+  // акула — зі спинним плавцем
+  shark: [
+    '.......d........',
+    '......dd........',
+    'd....bbbbbbb....',
+    'dd.bbbbbbbbbbbb.',
+    'ddbbbbbbbbbbbbeb',
+    'dd.bbbbbbbbbbbbb',
+    'd..wwwwwwwwwww..',
+    '.....wwwww..d...',
+  ],
 };
 const OUTLINE = '#0b1626';
 
@@ -100,7 +120,7 @@ function iconCanvas(name, color, px) {
   return c;
 }
 
-// Фонові риби для атмосфери
+// Фонові риби для атмосфери (беруться з риб поточного моря)
 class AmbientFish {
   constructor(canvas, type) {
     this.canvas = canvas;
