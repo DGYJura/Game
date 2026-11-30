@@ -1,5 +1,5 @@
 // ВАЖЛИВО: при кожному оновленні гри міняй VERSION нижче!
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const CACHE = 'fishing-' + VERSION;
 
 // ⚠️ УСІ файли, які потрібні для роботи гри офлайн.
