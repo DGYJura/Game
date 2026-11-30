@@ -1,4 +1,4 @@
-const VERSION = 'v1.0.6'; // <--- Оновили версію
+const VERSION = 'v1.0.7'; // <--- Оновили версію
 const CACHE = 'fishing-' + VERSION;
 
 const ASSETS = [
@@ -17,7 +17,8 @@ const ASSETS = [
   './content.js',
   './v7.js',
   './v8.js',
-  './v9.js',     // <--- ДОДАНО
+  './v9.js',
+  './v10.js',     // <--- ДОДАНО
   // ---- іконки ----
   './icons/icon-192.png',
   './icons/icon-512.png',
