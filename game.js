@@ -245,7 +245,16 @@ class Game {
   // ====== Ввід ======
   onCanvasDown(e) {
     e.preventDefault();
+    
+    // ЯКЩО БІЙ — ТАПАЄМО БУДЬ-ДЕ ПО ВОДІ (по всьому полотну)
+    if (this.state === STATE.FIGHT) {
+      this.tapFight();
+      return;
+    }
+    
+    // Якщо не IDLE — ігноруємо клік
     if (this.state !== STATE.IDLE) return;
+
     const rect = this.canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (this.canvas.width / rect.width);
     const y = (e.clientY - rect.top) * (this.canvas.height / rect.height);
@@ -256,8 +265,7 @@ class Game {
 
   onPanelDown(e) {
     e.preventDefault();
-    if (this.state !== STATE.FIGHT || !this.fightFish) return;
-    this.tapFight();
+    if (this.state === STATE.FIGHT && this.fightFish) this.tapFight();
   }
 
   // ====== Логіка ======
@@ -305,6 +313,7 @@ class Game {
 
   // auto = true — тап від автотапу (м'якша анімація)
   tapFight(auto = false) {
+    if (!this.fightFish) return;
     const double = Math.random() < this.mods.doubleTap;
     this.fightFish.progress = Math.min(this.fightNeed, this.fightFish.progress + (double ? 2 : 1));
     this.panelClicks.textContent = this.fightFish.progress;
