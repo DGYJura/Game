@@ -1,4 +1,4 @@
-// ================== КОНТЕНТ v6: події, 3 моря, нові риби, прокачка ==================
+// ================== КОНТЕНТ: події, 3 моря, нові прокачки ==================
 
 // ---- Рідкість + переклади ----
 RARITY.mythic = { color: '#ff5c8a' };
@@ -15,7 +15,7 @@ Object.assign(I18N.ru, {
   st_eventfish: 'Шанс рыбы событий', st_streak: 'Серия уловов', streakChip: 'Серия',
 });
 
-// ---- Нові спрайти (всі рядки однакової довжини!) ----
+// ---- Нові спрайти ----
 SPRITES.ray = [
   '.....bbbbbb.....',
   '...bbbbbbbbbb...',
@@ -51,51 +51,6 @@ SPRITES.whale = [
 // ---- Нові піктограми ----
 ICONS.clover  = ['.xx.xx..', 'xxxxxxx.', '.xxxxx..', 'xxxxxxx.', '.xx.xx..', '...k....', '...k....', '..k.....'];
 ICONS.compass = ['..xxxx..', '.xkkkkx.', 'xkkkxkkx', 'xkkxxkkx', 'xkxxxkkx', 'xkxkkkkx', '.xkkkkx.', '..xxxx..'];
-
-// ---- Нові риби ----
-function F(id, rarity, color, sprite, clicks, time, points, xp, when, nm, ds) {
-  const f = { id, rarity, color, sprite, clicks, time, points, xp,
-    name: { uk: nm[0], en: nm[1], ru: nm[2] }, desc: { uk: ds[0], en: ds[1], ru: ds[2] } };
-  if (when) f.when = when;
-  CONFIG.fishTypes.push(f);
-}
-// -- Коралові рифи
-F('clownfish', 'common', '#ff7a1a', 'round', 8, 2300, 30, 14, null, ['Риба-клоун', 'Clownfish', 'Рыба-клоун'], ['Яскрава смугаста красуня з актиній.', 'A bright striped beauty of the anemones.', 'Яркая полосатая красавица актиний.']);
-F('parrotfish', 'common', '#3fd1b0', 'fat', 10, 2400, 40, 17, null, ['Риба-папуга', 'Parrotfish', 'Рыба-попугай'], ['Гризе корали міцним дзьобом.', 'Crunches coral with a strong beak.', 'Грызёт кораллы крепким клювом.']);
-F('angelfish', 'uncommon', '#ffd83a', 'flat', 13, 2500, 70, 26, null, ['Риба-ангел', 'Angelfish', 'Рыба-ангел'], ['Граціозна плоска красуня.', 'A graceful flat beauty.', 'Грациозная плоская красавица.']);
-F('lionfish', 'uncommon', '#c0392b', 'long', 15, 2600, 90, 32, null, ['Риба-лев', 'Lionfish', 'Рыба-лев'], ['Пишна, але отруйна. Не торкайся!', 'Showy but venomous. Do not touch!', 'Пышная, но ядовитая. Не трогай!']);
-F('pufferfish', 'rare', '#d9c27a', 'round', 18, 2800, 130, 45, null, ['Риба-куля', 'Pufferfish', 'Рыба-шар'], ['Надувається, коли лякається.', 'Puffs up when scared.', 'Раздувается, когда пугается.']);
-F('moray', 'rare', '#7a8a3a', 'long', 20, 2800, 170, 55, 'night', ['Мурена', 'Moray eel', 'Мурена'], ['Нічний мисливець із рифових щілин.', 'A night hunter from reef crevices.', 'Ночной охотник из рифовых щелей.']);
-F('seahorse', 'epic', '#f2a23a', 'round', 22, 2600, 260, 85, 'day', ['Морський коник', 'Seahorse', 'Морской конёк'], ['Крихітний і дуже рідкісний. Тільки вдень.', 'Tiny and very rare. Daytime only.', 'Крошечный и очень редкий. Только днём.']);
-F('manta', 'epic', '#5a6fa8', 'ray', 25, 3300, 330, 105, null, ['Манта', 'Manta ray', 'Манта'], ['Велетенський плавучий «килим».', 'A giant gliding "carpet".', 'Гигантский парящий «ковёр».']);
-F('rainbowfish', 'legendary', '#ff8ad8', 'round', 22, 2000, 600, 190, null, ['Райдужна рибка', 'Rainbow fish', 'Радужная рыбка'], ['Переливається всіма кольорами.', 'Shimmers in every colour.', 'Переливается всеми цветами.']);
-// -- Арктика
-F('herring', 'common', '#aebfd0', 'round', 8, 2300, 45, 18, null, ['Оселедець', 'Herring', 'Сельдь'], ['Тримається величезними зграями.', 'Travels in enormous schools.', 'Держится огромными стаями.']);
-F('cod', 'common', '#b9a98a', 'fat', 10, 2500, 55, 22, null, ['Тріска', 'Cod', 'Треска'], ['Холодноводна трудівниця.', 'A cold-water workhorse.', 'Холодноводная труженица.']);
-F('salmon', 'uncommon', '#e87a62', 'long', 13, 2600, 90, 32, null, ['Лосось', 'Salmon', 'Лосось'], ['Сильний, пливе проти течії.', 'Strong, swims against the current.', 'Сильный, плывёт против течения.']);
-F('halibut', 'uncommon', '#8a8f7a', 'flat', 14, 2800, 110, 38, null, ['Палтус', 'Halibut', 'Палтус'], ['Плоский велетень холодного дна.', 'A flat giant of the cold seabed.', 'Плоский гигант холодного дна.']);
-F('arcticchar', 'uncommon', '#7fc4d6', 'round', 13, 2500, 100, 36, null, ['Голець', 'Arctic char', 'Голец'], ['Любить чисту крижану воду.', 'Loves pure icy water.', 'Любит чистую ледяную воду.']);
-F('icefish', 'rare', '#cfeaff', 'long', 19, 2800, 190, 62, 'night', ['Крижана риба', 'Icefish', 'Ледяная рыба'], ['Майже прозора. Видно тільки вночі.', 'Almost transparent. Seen only at night.', 'Почти прозрачная. Видна только ночью.']);
-F('icesquid', 'rare', '#7fd1ff', 'squid', 21, 3000, 220, 70, 'night', ['Крижаний кальмар', 'Ice squid', 'Ледяной кальмар'], ['Світиться в темній воді.', 'Glows in the dark water.', 'Светится в тёмной воде.']);
-F('narwhal', 'epic', '#9fb3c8', 'whale', 26, 3500, 420, 130, 'day', ['Нарвал', 'Narwhal', 'Нарвал'], ['Єдиноріг моря з довгим бивнем.', 'The unicorn of the sea with a long tusk.', 'Единорог моря с длинным бивнем.']);
-F('beluga', 'epic', '#e8f1f7', 'whale', 27, 3600, 480, 150, null, ['Білуха', 'Beluga', 'Белуха'], ['Біла, усміхнена, співоча.', 'White, smiling and singing.', 'Белая, улыбчивая, поющая.']);
-F('crystal', 'legendary', '#aef3ff', 'round', 22, 2000, 800, 250, null, ['Крижаний кристал', 'Crystal fish', 'Ледяной кристалл'], ['Риба з чистого льоду.', 'A fish made of pure ice.', 'Рыба из чистого льда.']);
-// -- Безодня
-F('lantern', 'common', '#4fd6c8', 'round', 10, 2400, 90, 35, null, ['Ліхтарна рибка', 'Lanternfish', 'Рыба-фонарик'], ['Світить власними вогниками.', 'Glows with its own lights.', 'Светится собственными огоньками.']);
-F('viperfish', 'uncommon', '#5fa8c8', 'long', 15, 2700, 150, 50, null, ['Риба-гадюка', 'Viperfish', 'Рыба-гадюка'], ['Величезні зуби не влазять у рот.', 'Fangs too big for its mouth.', 'Клыки не помещаются во рту.']);
-F('gulper', 'rare', '#5a4a8a', 'long', 22, 3000, 340, 100, null, ['Пелікан-вугор', 'Gulper eel', 'Угорь-пеликан'], ['Рот більший за все тіло.', 'A mouth bigger than its body.', 'Рот больше всего тела.']);
-F('angler', 'rare', '#8a5fa8', 'fat', 20, 3000, 280, 85, 'night', ['Вудильник', 'Anglerfish', 'Удильщик'], ['Заманює здобич вогником.', 'Lures prey with a little light.', 'Заманивает добычу огоньком.']);
-F('giantsquid', 'epic', '#c0392b', 'squid', 26, 3300, 520, 150, null, ['Гігантський кальмар', 'Giant squid', 'Гигантский кальмар'], ['Легенда глибин, майже ніхто не бачив.', 'A deep-sea legend, rarely seen.', 'Легенда глубин, почти никто не видел.']);
-F('oarfish', 'epic', '#d8d8e8', 'long', 27, 3500, 580, 165, 'day', ['Риба-весло', 'Oarfish', 'Рыба-весло'], ['Найдовша кісткова риба.', 'The longest bony fish.', 'Самая длинная костистая рыба.']);
-F('deepshark', 'epic', '#3d4a5a', 'shark', 28, 3500, 620, 175, 'night', ['Глибоководна акула', 'Deep shark', 'Глубоководная акула'], ['Мовчазний господар темряви.', 'Silent lord of the darkness.', 'Молчаливый хозяин тьмы.']);
-F('megalodon', 'legendary', '#7a8a9a', 'shark', 32, 3800, 1500, 450, 'night', ['Мегалодон', 'Megalodon', 'Мегалодон'], ['Прадавній гігант. Ніхто не вірить, що він живий.', 'An ancient giant. Nobody believes it lives.', 'Древний гигант. Никто не верит, что он жив.']);
-F('abyssalpearl', 'legendary', '#7aa8ff', 'round', 24, 2000, 1100, 350, null, ['Перлина безодні', 'Abyssal pearl', 'Жемчужина бездны'], ['Мерехтить у вічній темряві.', 'Glimmers in eternal darkness.', 'Мерцает в вечной тьме.']);
-// -- Риби подій (ловляться тільки під час події)
-F('moonfish', 'mythic', '#e6ecff', 'round', 20, 2200, 700, 220, null, ['Місячна рибка', 'Moonfish', 'Лунная рыбка'], ['Подія «Повня». Світиться, як місяць.', 'Full Moon event. Glows like the moon.', 'Событие «Полнолуние». Светится как луна.']);
-F('goldcarp', 'mythic', '#ffcc33', 'fat', 22, 2400, 800, 240, null, ['Золотий короп', 'Golden carp', 'Золотой карп'], ['Подія «Золота лихоманка».', 'Gold Rush event.', 'Событие «Золотая лихорадка».']);
-F('stormray', 'mythic', '#7a6bd0', 'ray', 26, 3200, 900, 280, null, ['Грозовий скат', 'Storm ray', 'Грозовой скат'], ['Подія «Шторм». Іскрить блискавками.', 'Storm event. Crackles with lightning.', 'Событие «Шторм». Искрит молниями.']);
-F('cometfish', 'mythic', '#ff9a4d', 'long', 24, 2600, 950, 300, null, ['Комета', 'Cometfish', 'Комета'], ['Подія «Зорепад». Падає з неба.', 'Starfall event. Falls from the sky.', 'Событие «Звездопад». Падает с неба.']);
-F('bloomfish', 'mythic', '#ff7ad9', 'round', 20, 2200, 850, 260, null, ['Квіткова рибка', 'Bloomfish', 'Цветочная рыбка'], ['Подія «Цвітіння». Пахне квітами.', 'Bloom event. Smells of flowers.', 'Событие «Цветение». Пахнет цветами.']);
 
 // ---- Нові моря ----
 CONFIG.seas.push(
@@ -181,7 +136,7 @@ drawDecor = function (ctx, id, now, W, H) {
   } else _drawDecorOld(ctx, id, now, W, H);
 };
 
-// ================== ПОДІЇ (кожні 2 години реального часу, перші 20 хв) ==================
+// ================== ПОДІЇ ==================
 const EV_PERIOD = 2 * 3600 * 1000, EV_DUR = 20 * 60 * 1000;
 const Events = {
   streak: 0, forced: null, _notified: '',
@@ -226,7 +181,7 @@ Stats.mods = function () {
   return m;
 };
 
-// ---- Вибір риби: + риба поточної події, нічні риби під час Повні ----
+// ---- Вибір риби ----
 Game.prototype.pickFishType = function () {
   const h = this.hour(), m = this.mods, sea = this.sea(), ev = Events.current();
   const isNight = h >= 21 || h < 5 || (ev && ev.id === 'fullmoon');
@@ -247,7 +202,7 @@ Game.prototype.pickFishType = function () {
   return pool[0][0];
 };
 
-// ---- Оновлення бонусів у грі раз на секунду (щоб подія діяла одразу) ----
+// ---- Оновлення бонусів у грі раз на секунду ----
 const _updOld = Game.prototype.update;
 Game.prototype.update = function (dt, dtMs) {
   this._mt = (this._mt || 0) + dtMs;
@@ -382,22 +337,18 @@ function NR(branch, tier, cost, nm, ds, effect) {
   n.name.ru = nm[2]; n.desc.ru = ds[2];
   CONFIG.tree.push(n);
 }
-// Удача (монети)
 NR('charm', 1, 250,  ['Конюшина', 'Clover', 'Клевер'], ['Рідкісніша риба: +20%', 'Rarer fish: +20%', 'Более редкая рыба: +20%'], { rare: 0.2 });
 NR('charm', 2, 600,  ['Підкова', 'Horseshoe', 'Подкова'], ['Шанс скарбу: +6%', 'Treasure chance: +6%', 'Шанс клада: +6%'], { treasure: 0.06 });
 NR('charm', 3, 1300, ['Кроляча лапка', 'Rabbit foot', 'Кроличья лапка'], ['Рідкісніша риба +30%, подвійна нагорода +4%', 'Rarer fish +30%, double reward +4%', 'Более редкая рыба +30%, двойная награда +4%'], { rare: 0.3, doubleCatch: 0.04 });
 NR('charm', 4, 2600, ['Чотирилисник', 'Four-leaf clover', 'Четырёхлистник'], ['Рідкісніша риба +50%, скарби +8%, подвійна нагорода +5%', 'Rarer fish +50%, treasure +8%, double reward +5%', 'Более редкая рыба +50%, клады +8%, двойная награда +5%'], { rare: 0.5, treasure: 0.08, doubleCatch: 0.05 });
-// Принада подій (монети)
 NR('lure', 1, 300,  ['Місячна принада', 'Moon bait', 'Лунная приманка'], ['Шанс риби подій: +50%', 'Event fish chance: +50%', 'Шанс рыбы событий: +50%'], { eventFish: 0.5 });
 NR('lure', 2, 700,  ['Зоряна наживка', 'Star bait', 'Звёздная наживка'], ['Риба подій: ще +50%', 'Event fish: another +50%', 'Рыба событий: ещё +50%'], { eventFish: 0.5 });
 NR('lure', 3, 1500, ['Космічний гачок', 'Cosmic hook', 'Космический крючок'], ['Риба подій +75%, поклів -0.2 с', 'Event fish +75%, bites -0.2 s', 'Рыба событий +75%, поклёвка -0.2 с'], { eventFish: 0.75, wait: -200 });
 NR('lure', 4, 3000, ['Приманка богів', 'Bait of the gods', 'Приманка богов'], ['Риба подій: ще +100%', 'Event fish: another +100%', 'Рыба событий: ещё +100%'], { eventFish: 1 });
-// Морський вовк (рівень)
 NR('sailor', 1, 1, ['Юнга', 'Cabin boy', 'Юнга'], ['Серія уловів: +1% монет за улов, макс +10%', 'Streak: +1% coins per catch, max +10%', 'Серия: +1% монет за улов, макс +10%'], { streak: 0.01, streakCap: 0.10 });
 NR('sailor', 2, 1, ['Матрос', 'Sailor', 'Матрос'], ['Серія: ще +1% за улов, макс ще +10%', 'Streak: another +1% per catch, max +10% more', 'Серия: ещё +1% за улов, макс ещё +10%'], { streak: 0.01, streakCap: 0.10 });
 NR('sailor', 3, 2, ['Боцман', 'Boatswain', 'Боцман'], ['Серія: ще +1% за улов, макс ще +15%', 'Streak: another +1% per catch, max +15% more', 'Серия: ещё +1% за улов, макс ещё +15%'], { streak: 0.01, streakCap: 0.15 });
 NR('sailor', 4, 3, ['Капітан', 'Captain', 'Капитан'], ['Серія: ще +2% за улов, макс ще +20%', 'Streak: another +2% per catch, max +20% more', 'Серия: ещё +2% за улов, макс ещё +20%'], { streak: 0.02, streakCap: 0.20 });
-// Нічний мисливець (рівень)
 NR('hunter', 1, 1, ['Нічний зір', 'Night vision', 'Ночное зрение'], ['Вночі на 15% світліше', 'Nights are 15% brighter', 'Ночью на 15% светлее'], { night: 0.15 });
 NR('hunter', 2, 1, ['Нічний нюх', 'Night scent', 'Ночное чутьё'], ['Нічна риба частіша ×1.5', 'Night fish 1.5× more likely', 'Ночная рыба чаще ×1.5'], { nightFish: 0.5 });
 NR('hunter', 3, 2, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], ['Шанс риби подій: +50%', 'Event fish chance: +50%', 'Шанс рыбы событий: +50%'], { eventFish: 0.5 });
