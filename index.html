@@ -32,6 +32,9 @@
       <button class="btn blue" data-go="index" data-scope="all" data-i18n="fishIndex"></button>
       <button class="btn sand" data-go="howto" data-i18n="howto"></button>
       <button class="btn sand" data-go="settings" data-i18n="settings"></button>
+      
+      <!-- ТУТ ВЕРСІЯ ГРИ -->
+      <div class="game-version">Fishing<br>1.0.2</div>
     </div>
 
     <div id="howto" class="screen page">
@@ -160,15 +163,36 @@
   <script src="content.js"></script>
   <script src="v7.js"></script>
 
-  <!-- ===== PWA: реєстрація service worker ===== -->
+  <!-- ===== PWA та Орієнтація ===== -->
   <script>
+    // Реєстрація Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('service-worker.js')
-          .then(r => console.log('✅ SW OK, scope:', r.scope))
+          .then(r => console.log('✅ SW OK'))
           .catch(e => console.error('❌ SW error:', e));
       });
     }
+
+    // Примусовий ландшафт при вході в гру
+    function lockLandscape() {
+      try {
+        // Спробувати заблокувати орієнтацію (працює на Android в PWA)
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // Додаємо подію на кнопку "Грати", щоб примусово розгорнути екран
+    document.addEventListener('DOMContentLoaded', () => {
+      const playBtn = document.querySelector('[data-go="game"]');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          lockLandscape();
+        });
+      }
+    });
   </script>
 </body>
 </html>
