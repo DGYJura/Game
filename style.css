@@ -450,3 +450,31 @@ body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: trans
   border: 1px solid #2a5f86;
   border-radius: 2px;
 }
+
+/* ===== v10: Мій профіль ===== */
+.profile-box {
+  width: 100%;
+  max-width: 560px;
+  background: #0a1a2c;
+  border: 4px solid #000;
+  box-shadow: inset 0 0 0 2px #2a5f86;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prof-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0f2238;
+  border: 3px solid #000;
+  box-shadow: inset 0 0 0 2px #2a5f86;
+  padding: 10px 12px;
+  font-size: 10px;
+  text-align: left;
+}
+.prof-row b { color: #fff3b0; }
+.prof-list { display: flex; flex-direction: column; gap: 4px; }
+.prof-title { text-align: left; text-shadow: 2px 2px 0 #000; }
