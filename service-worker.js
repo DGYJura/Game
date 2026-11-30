@@ -1,5 +1,4 @@
-// ВАЖЛИВО: при кожному оновленні гри міняй VERSION нижче!
-const VERSION = 'v1.0.3';
+const VERSION = 'v1.0.4'; // <--- Оновили версію
 const CACHE = 'fishing-' + VERSION;
 
 const ASSETS = [
@@ -17,7 +16,8 @@ const ASSETS = [
   './extras.js',
   './content.js',
   './v7.js',
-  './v8.js',     // <--- ДОДАНО НОВИЙ ФАЙЛ
+  './v8.js',
+  './v9.js',     // <--- ДОДАНО
   // ---- іконки ----
   './icons/icon-192.png',
   './icons/icon-512.png',
