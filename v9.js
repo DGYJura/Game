@@ -103,17 +103,11 @@ showScreen = function (name) {
         if (!nameEl) return;
         
         const fishName = nameEl.textContent.trim();
-        const fish = CONFIG.fishTypes.find(f => tr(f.name) === fishName);
+        const fish = CONFIG.fishTypes.find(f => tr(f.name).trim() === fishName);
 
         if (fish && d.index[fish.id] && d.index[fish.id].best) {
           const recEl = document.createElement('div');
           recEl.className = 'c-record';
-          recEl.style.fontSize = '8px';
-          recEl.style.color = '#ffd54f';
-          recEl.style.marginTop = '4px';
-          recEl.style.background = 'rgba(0,0,0,0.5)';
-          recEl.style.padding = '2px 4px';
-          recEl.style.border = '1px solid #2a5f86';
           recEl.textContent = t('record') + ': ' + d.index[fish.id].best + ' ' + t('kg');
           card.appendChild(recEl);
         }
