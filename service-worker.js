@@ -1,30 +1,32 @@
-// ВАЖЛИВО: при кожному оновленні гри міняй версію нижче,
-// щоб усі користувачі отримали нову версію
+// ВАЖЛИВО: при кожному оновленні гри міняй VERSION нижче!
 const VERSION = 'v1.0.0';
 const CACHE = 'fishing-' + VERSION;
 
-// Список файлів, які кешуються при встановленні.
-// ⚠️ ДОДАЙ СЮДИ ВСІ СВОЇ .JS ТА .CSS ФАЙЛИ!
+// ⚠️ УСІ файли, які потрібні для роботи гри офлайн.
+// Якщо додаєш новий .js файл — ДОДАЙ СЮДИ!
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './manifest.json',
+  // ---- скрипти ----
   './config.js',
+  './i18n.js',
   './fish.js',
+  './rig.js',
   './game.js',
   './main.js',
-  // сюди додай інші твої файли, наприклад:
-  // './content.js',
-  // './bonuses.js',
-  // './achievements.js',
+  './extras.js',
+  './content.js',
+  './v7.js',
+  // ---- іконки ----
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-180.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
 ];
 
-// ===== INSTALL: кешуємо все =====
+// ===== INSTALL =====
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
@@ -33,7 +35,7 @@ self.addEventListener('install', e => {
   );
 });
 
-// ===== ACTIVATE: видаляємо старі кеші =====
+// ===== ACTIVATE =====
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
@@ -44,28 +46,33 @@ self.addEventListener('activate', e => {
   );
 });
 
-// ===== FETCH: cache-first, з фолбеком на мережу =====
+// ===== FETCH =====
 self.addEventListener('fetch', e => {
-  // Не кешуємо POST, chrome-extension тощо
   if (e.request.method !== 'GET') return;
-  if (!e.request.url.startsWith('http')) return;
+
+  const url = new URL(e.request.url);
+  if (!['http:', 'https:'].includes(url.protocol)) return;
 
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;
 
       return fetch(e.request).then(resp => {
-        // Кешуємо нові успішні відповіді (наприклад шрифти з CDN)
-        if (resp && resp.ok && resp.type === 'basic') {
+        // Кешуємо успішні відповіді (включно з Google Fonts CORS)
+        if (resp && resp.ok) {
           const clone = resp.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone));
+          caches.open(CACHE)
+            .then(c => c.put(e.request, clone))
+            .catch(() => {});
         }
         return resp;
       }).catch(() => {
-        // Офлайн: віддаємо index.html як фолбек
+        // Офлайн фолбеки
         if (e.request.mode === 'navigate') {
-          return caches.match('./index.html');
+          return caches.match('./index.html')
+            || new Response('Offline', { status: 503 });
         }
+        return new Response('', { status: 503 });
       });
     })
   );
