@@ -1,9 +1,7 @@
 // ВАЖЛИВО: при кожному оновленні гри міняй VERSION нижче!
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.0.3';
 const CACHE = 'fishing-' + VERSION;
 
-// ⚠️ УСІ файли, які потрібні для роботи гри офлайн.
-// Якщо додаєш новий .js файл — ДОДАЙ СЮДИ!
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +17,7 @@ const ASSETS = [
   './extras.js',
   './content.js',
   './v7.js',
+  './v8.js',     // <--- ДОДАНО НОВИЙ ФАЙЛ
   // ---- іконки ----
   './icons/icon-192.png',
   './icons/icon-512.png',
