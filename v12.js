@@ -9,15 +9,22 @@ let playerName = localStorage.getItem('fishing_player_name') || 'Безімен�
 const nameInput = document.getElementById('playerNameInput');
 if (nameInput) {
   nameInput.value = playerName === 'Безіменний' ? '' : playerName;
-  nameInput.addEventListener('change', (e) => {
+  
+  // Тепер при зміні імені ми не тільки відправляємо, а й оновлюємо екран
+  nameInput.addEventListener('change', async (e) => {
     playerName = e.target.value.trim() || 'Безіменний';
     localStorage.setItem('fishing_player_name', playerName);
-    pushScore();
+    await pushScore();
+    await renderLeaderboard();
   });
 }
 
 async function pushScore() {
-  if (!window.db || !Save.data) return;
+  // Якщо гравець ще не вибрав слот, Save.data може бути відсутнім
+  if (!window.db || !Save.data) {
+    console.warn('⚠️ Не можу відправити оцінку: немає бази або даних гравця');
+    return;
+  }
   try {
     const { ref, set } = await import("https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js");
     let maxW = 0;
@@ -25,10 +32,16 @@ async function pushScore() {
       if (Save.data.index[id].best > maxW) maxW = Save.data.index[id].best;
     }
     await set(ref(window.db, 'leaderboard/' + playerId), {
-      name: playerName, score: Save.data.total, level: Save.data.level, bestFish: maxW, updated: Date.now()
+      name: playerName, 
+      score: Save.data.total || 0, 
+      level: Save.data.level || 1, 
+      bestFish: maxW, 
+      updated: Date.now()
     });
-    console.log('✅ Score pushed to Firebase');
-  } catch (e) { console.warn('Firebase write error:', e); }
+    console.log('✅ Score pushed to Firebase', playerName, Save.data.total);
+  } catch (e) { 
+    console.warn('❌ Firebase write error:', e); 
+  }
 }
 
 setInterval(pushScore, 30000);
@@ -42,7 +55,10 @@ async function getLeaderboard() {
     const list = [];
     snapshot.forEach(child => list.push({ id: child.key, ...child.val() }));
     return list.reverse();
-  } catch (e) { console.warn('Firebase read error:', e); return []; }
+  } catch (e) { 
+    console.warn('❌ Firebase read error:', e); 
+    return []; 
+  }
 }
 
 async function renderLeaderboard() {
@@ -50,21 +66,39 @@ async function renderLeaderboard() {
   if (!box) return;
   box.innerHTML = '<p>Завантаження...</p>';
   const list = await getLeaderboard();
-  if (!list.length) { box.innerHTML = '<p>Поки нікого немає. Стань першим!</p>'; return; }
+  
+  if (!list.length) { 
+    box.innerHTML = '<p>Поки нікого немає. Стань першим!</p>'; 
+    return; 
+  }
+  
   box.innerHTML = '';
   list.forEach((p, i) => {
     const row = document.createElement('div');
     const isMe = p.id === playerId;
     row.className = 'lb-row' + (isMe ? ' me' : '');
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1);
-    row.innerHTML = `<div class="lb-medal">${medal}</div><div class="lb-name">${p.name}${isMe ? ' (ти)' : ''}</div><div class="lb-score">${p.score} 🐟</div><div class="lb-lvl">LV${p.level}</div>`;
+    
+    // Захист від HTML-ін'єкцій (якщо хтось введе дивний нікнейм)
+    const safeName = p.name ? p.name.replace(/</g, "&lt;").replace(/>/g, "&gt;") : 'Безіменний';
+    
+    row.innerHTML = `
+      <div class="lb-medal">${medal}</div>
+      <div class="lb-name">${safeName}${isMe ? ' (ти)' : ''}</div>
+      <div class="lb-score">${p.score || 0} 🐟</div>
+      <div class="lb-lvl">LV${p.level || 1}</div>
+    `;
     box.appendChild(row);
   });
 }
 
+// Перехоплюємо перехід на екран лідерборду
 const _showScreenV12 = showScreen;
 showScreen = function (name) {
   _showScreenV12(name);
-  if (name === 'leaderboard') { renderLeaderboard(); pushScore(); }
+  if (name === 'leaderboard') { 
+    pushScore(); // відправляємо свій результат
+    renderLeaderboard(); // і одразу тягнемо свіжий список
+  }
 };
 applyLang();
