@@ -32,9 +32,9 @@
       <button class="btn blue" data-go="index" data-scope="all" data-i18n="fishIndex"></button>
       <button class="btn sand" data-go="howto" data-i18n="howto"></button>
       <button class="btn sand" data-go="settings" data-i18n="settings"></button>
-      
+
       <!-- ТУТ ВЕРСІЯ ГРИ -->
-      <div class="game-version">Fishing<br>1.0.7</div>
+      <div class="game-version">Fishing<br>1.0.8</div>
     </div>
 
     <div id="howto" class="screen page">
@@ -67,20 +67,24 @@
 
     <!-- Хаб слота -->
     <div id="hub" class="screen page">
-      <h2 id="hubTitle"></h2>
-      <p id="hubStats"></p>
-      <p id="hubLvl" class="gold"></p>
-      <div class="xpbar wide"><i id="hubXp"></i></div>
-      <p><i class="coin"></i> <b id="hubCoins">0</b> &nbsp; <i class="spi"></i> <b id="hubSp">0</b></p>
-      <p id="hubSea" class="sea-line"></p>
-      <canvas id="hubPreview" class="preview pix" width="160" height="100"></canvas>
-      <button class="btn" data-go="game" data-i18n="goFish"></button>
-      <button class="btn blue" data-go="seas" data-i18n="seas"></button>
-      <button id="hubUpg" class="btn blue" data-go="tree" data-i18n="upgrades"></button>
-      <button class="btn blue" data-go="ach" data-i18n="ach"></button>
-      <button class="btn blue" data-go="profile" data-i18n="myProfile"></button> <!-- НОВА КНОПКА -->
-      <button class="btn blue" data-go="index" data-scope="slot" data-i18n="fishIndex"></button>
-      <button class="btn sand" data-go="slots" data-i18n="back"></button>
+      <div class="hub-info">
+        <h2 id="hubTitle"></h2>
+        <p id="hubStats"></p>
+        <p id="hubLvl" class="gold"></p>
+        <div class="xpbar wide"><i id="hubXp"></i></div>
+        <p><i class="coin"></i> <b id="hubCoins">0</b> &nbsp; <i class="spi"></i> <b id="hubSp">0</b></p>
+        <p id="hubSea" class="sea-line"></p>
+        <canvas id="hubPreview" class="preview pix" width="160" height="100"></canvas>
+      </div>
+      <div class="hub-btns">
+        <button class="btn" data-go="game" data-i18n="goFish"></button>
+        <button class="btn blue" data-go="seas" data-i18n="seas"></button>
+        <button id="hubUpg" class="btn blue" data-go="tree" data-i18n="upgrades"></button>
+        <button class="btn blue" data-go="ach" data-i18n="ach"></button>
+        <button class="btn blue" data-go="profile" data-i18n="myProfile"></button>
+        <button class="btn blue" data-go="index" data-scope="slot" data-i18n="fishIndex"></button>
+        <button class="btn sand" data-go="slots" data-i18n="back"></button>
+      </div>
     </div>
 
     <!-- Досягнення -->
@@ -126,13 +130,13 @@
       <button id="indexBack" class="btn sand" data-go="menu" data-i18n="back"></button>
     </div>
 
-        <!-- Профіль -->
+    <!-- Профіль -->
     <div id="profile" class="screen page">
       <h2 data-i18n="myProfile"></h2>
       <div id="profileContent" class="profile-box"></div>
       <button class="btn sand" data-go="hub" data-i18n="back"></button>
     </div>
-    
+
     <!-- Гра -->
     <div id="game" class="screen">
       <div id="hud">
@@ -160,7 +164,7 @@
   </div>
 
   <div id="achToasts"></div>
-  
+
   <script src="config.js"></script>
   <script src="i18n.js"></script>
   <script src="fish.js"></script>
@@ -171,8 +175,8 @@
   <script src="content.js"></script>
   <script src="v7.js"></script>
   <script src="v8.js"></script>
-  <script src="v9.js"></script> 
-  <script src="v10.js"></script> <!-- НОВИЙ ФАЙЛ -->
+  <script src="v9.js"></script>
+  <script src="v10.js"></script>
 
   <!-- ===== PWA та Орієнтація ===== -->
   <script>
