@@ -6,7 +6,6 @@ const RARITY = {
   epic:      { color: '#b36bff' },
   legendary: { color: '#ffb020' },
 };
-// tab: 'coins' — дерево за монети, 'level' — дерево за очки рівня
 const BR = {
   rod:   { tab: 'coins', row: 0, icon: 'rod',   color: '#d2a65a' },
   line:  { tab: 'coins', row: 1, icon: 'spool', color: '#7fd1a0' },
@@ -22,9 +21,6 @@ const BR = {
   luck:   { tab: 'level', row: 4, icon: 'gem',   color: '#ff9ef0' },
 };
 
-// ---- Опис вузла генерується з його ефектів (uk / en / ru) ----
-// Ефекти: clicks, time, wait(мс), rare, coins, xp, doubleTap, treasure, doubleCatch,
-//         night, nightFish, autoTap, eventFish, streak (+ streakCap)
 const _p = v => Math.round(Math.abs(v) * 100);
 const _s = v => +(Math.abs(v) / 1000).toFixed(2);
 const _D = {
@@ -46,7 +42,16 @@ const _D = {
     en: (v, e) => `Streak: +${+(v * 100).toFixed(1)}% coins per catch, max +${_p(e.streakCap)}%`,
     ru: (v, e) => `Серия: +${+(v * 100).toFixed(1)}% монет за улов, макс +${_p(e.streakCap)}%`,
   },
+  // Нові ефекти з v11
+  offline:      { uk: v => `Офлайн-дохід: +${_p(v)}% від звичайного`, en: v => `Offline income: +${_p(v)}% of normal`, ru: v => `Офлайн-доход: +${_p(v)}% от обычного` },
+  offlineHours: { uk: v => `Ліміт офлайну: +${v} год`, en: v => `Offline limit: +${v} h`, ru: v => `Лимит офлайна: +${v} ч` },
+  autoCast:     { uk: () => 'Автозакидання вудки (кнопка АВТО в грі)', en: () => 'Auto-cast the rod (AUTO button in game)', ru: () => 'Автозабрасывание удочки (кнопка АВТО в игре)' },
+  rescue:       { uk: v => `Коли час вийшов: +${_p(v)}% шанс на ще 1.2 с`, en: v => `When time runs out: +${_p(v)}% chance of 1.2 s more`, ru: v => `Когда время вышло: +${_p(v)}% шанс на ещё 1.2 с` },
+  crit:         { uk: v => `Критичний улов (+200% монет): +${_p(v)}%`, en: v => `Critical catch (+200% coins): +${_p(v)}%`, ru: v => `Критический улов (+200% монет): +${_p(v)}%` },
+  consolation:  { uk: v => `Досвід навіть за втечу риби: ${_p(v)}%`, en: v => `XP even when a fish escapes: ${_p(v)}%`, ru: v => `Опыт даже за побег рыбы: ${_p(v)}%` },
+  dailyMul:     { uk: v => `Щоденний бонус: +${_p(v)}%`, en: v => `Daily bonus: +${_p(v)}%`, ru: v => `Ежедневный бонус: +${_p(v)}%` },
 };
+
 function describeEffect(e) {
   const o = {};
   ['uk', 'en', 'ru'].forEach(l => {
@@ -57,8 +62,6 @@ function describeEffect(e) {
   return o;
 }
 
-// N(гілка, рівень, ціна, назва uk, назва en, ефект)
-// (старий формат з описами N(..., du, de, ефект) теж працює — описи ігноруються)
 function N(branch, tier, cost, nu, ne, ...rest) {
   const effect = rest.length >= 3 ? rest[2] : rest[0];
   const b = BR[branch];
@@ -71,17 +74,13 @@ function N(branch, tier, cost, nu, ne, ...rest) {
 }
 
 const CONFIG = {
-  // ШВИДКІСТЬ ЧАСУ: скільки ігрових хвилин минає за 1 реальну секунду.
   gameMinutesPerRealSecond: 3,
   startHour: 6,
   castDuration: 400,
   waitDuration: 3000,
   resultDuration: 800,
 
-  // Риби. Де і з яким шансом ловиться — у списку морів (seas[].fish).
-  // when — 'night' / 'day'
   fishTypes: [
-    // ================= ЗАТОКА =================
     { id: 'ruff',     rarity: 'common',    name: { uk: 'Йорж', en: 'Ruffe', ru: 'Ёрш' }, color: '#8d7b4a', sprite: 'round', clicks: 9,  time: 2400, points: 7,   xp: 4,
       desc: { uk: 'Колючий малюк з великою головою. Тримається біля дна.', en: 'A spiny little fish with a big head. Stays near the bottom.', ru: 'Колючий малыш с большой головой. Держится у дна.' } },
     { id: 'crucian',  rarity: 'common',    name: { uk: 'Карась', en: 'Crucian', ru: 'Карась' }, color: '#e8b53a', sprite: 'round', clicks: 10,  time: 2500, points: 10,  xp: 6,
@@ -107,7 +106,6 @@ const CONFIG = {
     { id: 'golden',   rarity: 'legendary', name: { uk: 'Золота рибка', en: 'Golden fish', ru: 'Золотая рыбка' }, color: '#ffd700', sprite: 'round', clicks: 48, time: 2000, points: 300, xp: 120, when: 'day',
       desc: { uk: 'Легенда озера. Показується лише вдень.', en: 'A lake legend. Shows up only by day.', ru: 'Легенда озера. Появляется только днём.' } },
 
-    // ================= ВІДКРИТЕ МОРЕ =================
     { id: 'sardine',  rarity: 'common',    name: { uk: 'Сардина', en: 'Sardine', ru: 'Сардина' }, color: '#9fb8d0', sprite: 'round', clicks: 11,  time: 2200, points: 12,  xp: 7,
       desc: { uk: 'Дрібна морська рибка. Плаває величезними зграями.', en: 'A small sea fish that swims in huge schools.', ru: 'Мелкая морская рыбка. Плавает огромными стаями.' } },
     { id: 'mackerel', rarity: 'common',    name: { uk: 'Скумбрія', en: 'Mackerel', ru: 'Скумбрия' }, color: '#3f8f9f', sprite: 'long',  clicks: 11,  time: 2300, points: 22,  xp: 11,
@@ -125,7 +123,6 @@ const CONFIG = {
     { id: 'pearl',    rarity: 'legendary', name: { uk: 'Перлинна рибка', en: 'Pearl fish', ru: 'Жемчужная рыбка' }, color: '#f4e6ff', sprite: 'round', clicks: 42, time: 2000, points: 375, xp: 140,
       desc: { uk: 'Мерехтить, як перлина. Бачили лише одиниці.', en: 'Shimmers like a pearl. Only a few have ever seen it.', ru: 'Мерцает, как жемчужина. Видели лишь единицы.' } },
 
-    // ================= КОРАЛОВІ РИФИ =================
     { id: 'clownfish', rarity: 'common', name: { uk: 'Риба-клоун', en: 'Clownfish', ru: 'Рыба-клоун' }, color: '#ff7a1a', sprite: 'round', clicks: 12, time: 2300, points: 30, xp: 14,
       desc: { uk: 'Яскрава смугаста красуня з актиній.', en: 'A bright striped beauty of the anemones.', ru: 'Яркая полосатая красавица актиний.' } },
     { id: 'parrotfish', rarity: 'common', name: { uk: 'Риба-папуга', en: 'Parrotfish', ru: 'Рыба-попугай' }, color: '#3fd1b0', sprite: 'fat', clicks: 13, time: 2400, points: 40, xp: 17,
@@ -145,7 +142,6 @@ const CONFIG = {
     { id: 'rainbowfish', rarity: 'legendary', name: { uk: 'Райдужна рибка', en: 'Rainbow fish', ru: 'Радужная рыбка' }, color: '#ff8ad8', sprite: 'round', clicks: 50, time: 2000, points: 540, xp: 175,
       desc: { uk: 'Переливається всіма кольорами.', en: 'Shimmers in every colour.', ru: 'Переливается всеми цветами.' } },
 
-    // ================= АРКТИКА =================
     { id: 'herring', rarity: 'common', name: { uk: 'Оселедець', en: 'Herring', ru: 'Сельдь' }, color: '#aebfd0', sprite: 'round', clicks: 14, time: 2300, points: 45, xp: 18,
       desc: { uk: 'Тримається величезними зграями.', en: 'Travels in enormous schools.', ru: 'Держится огромными стаями.' } },
     { id: 'cod', rarity: 'common', name: { uk: 'Тріска', en: 'Cod', ru: 'Треска' }, color: '#b9a98a', sprite: 'fat', clicks: 15, time: 2500, points: 55, xp: 22,
@@ -167,7 +163,6 @@ const CONFIG = {
     { id: 'crystal', rarity: 'legendary', name: { uk: 'Крижаний кристал', en: 'Crystal fish', ru: 'Ледяной кристалл' }, color: '#aef3ff', sprite: 'round', clicks: 56, time: 2200, points: 600, xp: 250,
       desc: { uk: 'Риба з чистого льоду.', en: 'A fish made of pure ice.', ru: 'Рыба из чистого льда.' } },
 
-    // ================= БЕЗОДНЯ =================
     { id: 'lantern', rarity: 'common', name: { uk: 'Ліхтарна рибка', en: 'Lanternfish', ru: 'Рыба-фонарик' }, color: '#4fd6c8', sprite: 'round', clicks: 17, time: 2400, points: 90, xp: 35,
       desc: { uk: 'Світить власними вогниками.', en: 'Glows with its own lights.', ru: 'Светится собственными огоньками.' } },
     { id: 'viperfish', rarity: 'uncommon', name: { uk: 'Риба-гадюка', en: 'Viperfish', ru: 'Рыба-гадюка' }, color: '#5fa8c8', sprite: 'long', clicks: 21, time: 2700, points: 150, xp: 50,
@@ -187,7 +182,6 @@ const CONFIG = {
     { id: 'abyssalpearl', rarity: 'legendary', name: { uk: 'Перлина безодні', en: 'Abyssal pearl', ru: 'Жемчужина бездны' }, color: '#7aa8ff', sprite: 'round', clicks: 82, time: 2200, points: 800, xp: 300,
       desc: { uk: 'Мерехтить у вічній темряві.', en: 'Glimmers in eternal darkness.', ru: 'Мерцает в вечной тьме.' } },
 
-    // ================= РИБИ ПОДІЙ =================
     { id: 'moonfish', rarity: 'mythic', name: { uk: 'Місячна рибка', en: 'Moonfish', ru: 'Лунная рыбка' }, color: '#e6ecff', sprite: 'round', clicks: 41, time: 2100, points: 600, xp: 200,
       desc: { uk: 'Подія «Повня». Світиться, як місяць.', en: 'Full Moon event. Glows like the moon.', ru: 'Событие «Полнолуние». Светится как луна.' } },
     { id: 'goldcarp', rarity: 'mythic', name: { uk: 'Золотий короп', en: 'Golden carp', ru: 'Золотой карп' }, color: '#ffcc33', sprite: 'fat', clicks: 46, time: 2400, points: 625, xp: 220,
@@ -200,9 +194,6 @@ const CONFIG = {
       desc: { uk: 'Подія «Цвітіння». Пахне квітами.', en: 'Bloom event. Smells of flowers.', ru: 'Событие «Цветение». Пахнет цветами.' } },
   ],
 
-  // ==== МОРЯ ====
-  // rare — додатковий шанс рідкісної риби, coinMul / xpMul — множники нагороди.
-  // Риби в глибших морях і так дорожчі, тому множники невеликі.
   seas: [
     {
       id: 'bay', minLevel: 1, price: 0, rare: 0, coinMul: 1, xpMul: 1, wave: 1,
@@ -220,11 +211,7 @@ const CONFIG = {
     },
   ],
 
-  // ==== ДЕРЕВО ПРОКАЧКИ ====
-  // Ціна: монети (вкладка coins) або очки рівня (вкладка level).
-  // Описи генеруються самі з ефектів.
   tree: [
-    // --- за монети ---
     N('rod', 1, 30,  'Бамбукова вудка', 'Bamboo rod',      { clicks: -0.06 }),
     N('rod', 2, 90,  'Скловолокно',     'Fiberglass rod',  { clicks: -0.06 }),
     N('rod', 3, 240, 'Карбонова вудка', 'Carbon rod',      { clicks: -0.08 }),
@@ -260,7 +247,6 @@ const CONFIG = {
     N('net', 3, 1000, 'Сітка',  'Fishing net', { doubleCatch: 0.04 }),
     N('net', 4, 1800, 'Невід',  'Seine net',   { doubleCatch: 0.05 }),
 
-    // --- за очки рівня ---
     N('xp', 1, 1, 'Допитливий', 'Curious',     { xp: 0.10 }),
     N('xp', 2, 1, 'Знавець',    'Connoisseur', { xp: 0.10 }),
     N('xp', 3, 2, 'Експерт',    'Expert',      { xp: 0.15 }),
@@ -288,7 +274,6 @@ const CONFIG = {
   ],
 };
 
-// ---- Російські назви вузлів (описи генеруються автоматично) ----
 const RU_NAMES = {
   rod1: 'Бамбуковая удочка', rod2: 'Стекловолокно', rod3: 'Карбоновая удочка', rod4: 'Золотая удочка',
   line1: 'Прочная леска', line2: 'Плетёный шнур', line3: 'Титановый трос', line4: 'Световая нить',
@@ -308,13 +293,12 @@ CONFIG.tree.forEach(n => { if (RU_NAMES[n.id]) n.name.ru = RU_NAMES[n.id]; });
 const fishById = id => CONFIG.fishTypes.find(f => f.id === id);
 const seaById = id => CONFIG.seas.find(s => s.id === id) || CONFIG.seas[0];
 
-// ==== ЗБЕРЕЖЕННЯ: 3 слоти ====
 const Save = {
   key: 'pixel_fishing_v2',
   lang: 'uk',
   slots: [null, null, null],
   cur: -1,
-  data: null, // дані поточного слота
+  data: null, 
   blank() { return { coins: 0, total: 0, level: 1, xp: 0, sp: 0, minutes: CONFIG.startHour * 60, owned: {}, index: {}, sea: 'bay', seas: { bay: true }, created: Date.now() }; },
   load() {
     try {
@@ -329,7 +313,6 @@ const Save = {
 };
 Save.load();
 
-// ==== Ефекти з усіх куплених вузлів ====
 const Stats = {
   mods() {
     const m = { xp: 0, clicks: 0, time: 0, wait: 0, rare: 0, coins: 0, doubleTap: 0, treasure: 0, night: 0, nightFish: 0, autoTap: 0, doubleCatch: 0 };
@@ -346,7 +329,6 @@ const Stats = {
   wait:   m => Math.max(800, CONFIG.waitDuration + m.wait),
 };
 
-// ==== РІВНІ: досвід за рибу, 1 очко за рівень. Ліміту рівня немає. ====
 const Level = {
   max: Infinity,
   need: l => Math.round(30 + 14 * (l - 1) + 1.2 * (l - 1) * (l - 1)),
