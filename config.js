@@ -86,7 +86,7 @@ const CONFIG = {
       desc: { uk: 'Королівський мисливець із довгим носом-списом. Тільки вдень.', en: 'A royal hunter with a long spear-like bill. Daytime only.', ru: 'Королевский охотник с длинным носом-копьём. Только днём.' } },
     { id: 'shark',    rarity: 'epic',      name: { uk: 'Акула', en: 'Shark', ru: 'Акула' }, color: '#7d8b99', sprite: 'shark', clicks: 37, time: 3400, points: 240, xp: 85, when: 'night',
       desc: { uk: 'Господар глибин. Виходить на полювання вночі.', en: 'Master of the deep. Hunts at night.', ru: 'Хозяйка глубин. Выходит на охоту ночью.' } },
-    { id: 'pearl',    rarity: 'legendary', name: { uk: 'Перлинна рибка', en: 'Pearl fish', ru: 'Жемчужная рыбка' }, color: '#f4e6ff', sprite: 'round', clicks: 42, time: 2000, points: 420, xp: 160,
+    { id: 'pearl',    rarity: 'legendary', name: { uk: 'Перлинна рибка', en: 'Pearl fish', ru: 'Жемчужная рыбка' }, color: '#f4e6ff', sprite: 'round', clicks: 42, time: 2000, points: 375, xp: 140,
       desc: { uk: 'Мерехтить, як перлина. Бачили лише одиниці.', en: 'Shimmers like a pearl. Only a few have ever seen it.', ru: 'Мерцает, как жемчужина. Видели лишь единицы.' } },
 
     // ================= КОРАЛОВІ РИФИ =================
@@ -106,7 +106,7 @@ const CONFIG = {
       desc: { uk: 'Крихітний і дуже рідкісний. Тільки вдень.', en: 'Tiny and very rare. Daytime only.', ru: 'Крошечный и очень редкий. Только днём.' } },
     { id: 'manta', rarity: 'epic', name: { uk: 'Манта', en: 'Manta ray', ru: 'Манта' }, color: '#5a6fa8', sprite: 'ray', clicks: 41, time: 3300, points: 330, xp: 105,
       desc: { uk: 'Велетенський плавучий «килим».', en: 'A giant gliding "carpet".', ru: 'Гигантский парящий «ковёр».' } },
-    { id: 'rainbowfish', rarity: 'legendary', name: { uk: 'Райдужна рибка', en: 'Rainbow fish', ru: 'Радужная рыбка' }, color: '#ff8ad8', sprite: 'round', clicks: 50, time: 2000, points: 600, xp: 190,
+    { id: 'rainbowfish', rarity: 'legendary', name: { uk: 'Райдужна рибка', en: 'Rainbow fish', ru: 'Радужная рыбка' }, color: '#ff8ad8', sprite: 'round', clicks: 50, time: 2000, points: 540, xp: 175,
       desc: { uk: 'Переливається всіма кольорами.', en: 'Shimmers in every colour.', ru: 'Переливается всеми цветами.' } },
 
     // ================= АРКТИКА =================
@@ -124,11 +124,11 @@ const CONFIG = {
       desc: { uk: 'Майже прозора. Видно тільки вночі.', en: 'Almost transparent. Seen only at night.', ru: 'Почти прозрачная. Видна только ночью.' } },
     { id: 'icesquid', rarity: 'rare', name: { uk: 'Крижаний кальмар', en: 'Ice squid', ru: 'Ледяной кальмар' }, color: '#7fd1ff', sprite: 'squid', clicks: 28, time: 3000, points: 220, xp: 70, when: 'night',
       desc: { uk: 'Світиться в темній воді.', en: 'Glows in the dark water.', ru: 'Светится в тёмной воде.' } },
-    { id: 'narwhal', rarity: 'epic', name: { uk: 'Нарвал', en: 'Narwhal', ru: 'Нарвал' }, color: '#9fb3c8', sprite: 'whale', clicks: 37, time: 3500, points: 420, xp: 130, when: 'day',
+    { id: 'narwhal', rarity: 'epic', name: { uk: 'Нарвал', en: 'Narwhal', ru: 'Нарвал' }, color: '#9fb3c8', sprite: 'whale', clicks: 37, time: 3500, points: 365, xp: 120, when: 'day',
       desc: { uk: 'Єдиноріг моря з довгим бивнем.', en: 'The unicorn of the sea with a long tusk.', ru: 'Единорог моря с длинным бивнем.' } },
-    { id: 'beluga', rarity: 'epic', name: { uk: 'Білуха', en: 'Beluga', ru: 'Белуха' }, color: '#e8f1f7', sprite: 'whale', clicks: 45, time: 3600, points: 480, xp: 150,
+    { id: 'beluga', rarity: 'epic', name: { uk: 'Білуха', en: 'Beluga', ru: 'Белуха' }, color: '#e8f1f7', sprite: 'whale', clicks: 45, time: 3600, points: 420, xp: 135,
       desc: { uk: 'Біла, усміхнена, співоча.', en: 'White, smiling and singing.', ru: 'Белая, улыбчивая, поющая.' } },
-    { id: 'crystal', rarity: 'legendary', name: { uk: 'Крижаний кристал', en: 'Crystal fish', ru: 'Ледяной кристалл' }, color: '#aef3ff', sprite: 'round', clicks: 56, time: 2000, points: 800, xp: 250,
+    { id: 'crystal', rarity: 'legendary', name: { uk: 'Крижаний кристал', en: 'Crystal fish', ru: 'Ледяной кристалл' }, color: '#aef3ff', sprite: 'round', clicks: 56, time: 2200, points: 600, xp: 250,
       desc: { uk: 'Риба з чистого льоду.', en: 'A fish made of pure ice.', ru: 'Рыба из чистого льда.' } },
 
     // ================= БЕЗОДНЯ =================
@@ -144,23 +144,23 @@ const CONFIG = {
       desc: { uk: 'Легенда глибин, майже ніхто не бачив.', en: 'A deep-sea legend, rarely seen.', ru: 'Легенда глубин, почти никто не видел.' } },
     { id: 'oarfish', rarity: 'epic', name: { uk: 'Риба-весло', en: 'Oarfish', ru: 'Рыба-весло' }, color: '#d8d8e8', sprite: 'long', clicks: 48, time: 3500, points: 580, xp: 165, when: 'day',
       desc: { uk: 'Найдовша кісткова риба.', en: 'The longest bony fish.', ru: 'Самая длинная костистая рыба.' } },
-    { id: 'deepshark', rarity: 'epic', name: { uk: 'Глибоководна акула', en: 'Deep shark', ru: 'Глубоководная акула' }, color: '#3d4a5a', sprite: 'shark', clicks: 54, time: 3500, points: 620, xp: 175, when: 'night',
+    { id: 'deepshark', rarity: 'epic', name: { uk: 'Глибоководна акула', en: 'Deep shark', ru: 'Глубоководная акула' }, color: '#3d4a5a', sprite: 'shark', clicks: 54, time: 3200, points: 545, xp: 150, when: 'night',
       desc: { uk: 'Мовчазний господар темряви.', en: 'Silent lord of the darkness.', ru: 'Молчаливый хозяин тьмы.' } },
-    { id: 'megalodon', rarity: 'legendary', name: { uk: 'Мегалодон', en: 'Megalodon', ru: 'Мегалодон' }, color: '#7a8a9a', sprite: 'shark', clicks: 61, time: 3800, points: 1500, xp: 450, when: 'night',
+    { id: 'megalodon', rarity: 'legendary', name: { uk: 'Мегалодон', en: 'Megalodon', ru: 'Мегалодон' }, color: '#7a8a9a', sprite: 'shark', clicks: 61, time: 3600, points: 875, xp: 310, when: 'night',
       desc: { uk: 'Прадавній гігант. Ніхто не вірить, що він живий.', en: 'An ancient giant. Nobody believes it lives.', ru: 'Древний гигант. Никто не верит, что он жив.' } },
-    { id: 'abyssalpearl', rarity: 'legendary', name: { uk: 'Перлина безодні', en: 'Abyssal pearl', ru: 'Жемчужина бездны' }, color: '#7aa8ff', sprite: 'round', clicks: 82, time: 2000, points: 1100, xp: 350,
+    { id: 'abyssalpearl', rarity: 'legendary', name: { uk: 'Перлина безодні', en: 'Abyssal pearl', ru: 'Жемчужина бездны' }, color: '#7aa8ff', sprite: 'round', clicks: 82, time: 2200, points: 800, xp: 300,
       desc: { uk: 'Мерехтить у вічній темряві.', en: 'Glimmers in eternal darkness.', ru: 'Мерцает в вечной тьме.' } },
 
     // ================= РИБИ ПОДІЙ =================
-    { id: 'moonfish', rarity: 'mythic', name: { uk: 'Місячна рибка', en: 'Moonfish', ru: 'Лунная рыбка' }, color: '#e6ecff', sprite: 'round', clicks: 41, time: 2200, points: 700, xp: 220,
+    { id: 'moonfish', rarity: 'mythic', name: { uk: 'Місячна рибка', en: 'Moonfish', ru: 'Лунная рыбка' }, color: '#e6ecff', sprite: 'round', clicks: 41, time: 2100, points: 600, xp: 200,
       desc: { uk: 'Подія «Повня». Світиться, як місяць.', en: 'Full Moon event. Glows like the moon.', ru: 'Событие «Полнолуние». Светится как луна.' } },
-    { id: 'goldcarp', rarity: 'mythic', name: { uk: 'Золотий короп', en: 'Golden carp', ru: 'Золотой карп' }, color: '#ffcc33', sprite: 'fat', clicks: 46, time: 2400, points: 800, xp: 240,
+    { id: 'goldcarp', rarity: 'mythic', name: { uk: 'Золотий короп', en: 'Golden carp', ru: 'Золотой карп' }, color: '#ffcc33', sprite: 'fat', clicks: 46, time: 2400, points: 625, xp: 220,
       desc: { uk: 'Подія «Золота лихоманка».', en: 'Gold Rush event.', ru: 'Событие «Золотая лихорадка».' } },
-    { id: 'stormray', rarity: 'mythic', name: { uk: 'Грозовий скат', en: 'Storm ray', ru: 'Грозовой скат' }, color: '#7a6bd0', sprite: 'ray', clicks: 39, time: 3200, points: 900, xp: 280,
+    { id: 'stormray', rarity: 'mythic', name: { uk: 'Грозовий скат', en: 'Storm ray', ru: 'Грозовой скат' }, color: '#7a6bd0', sprite: 'ray', clicks: 39, time: 3000, points: 600, xp: 250,
       desc: { uk: 'Подія «Шторм». Іскрить блискавками.', en: 'Storm event. Crackles with lightning.', ru: 'Событие «Шторм». Искрит молниями.' } },
-    { id: 'cometfish', rarity: 'mythic', name: { uk: 'Комета', en: 'Cometfish', ru: 'Комета' }, color: '#ff9a4d', sprite: 'long', clicks: 58, time: 2600, points: 950, xp: 300,
+    { id: 'cometfish', rarity: 'mythic', name: { uk: 'Комета', en: 'Cometfish', ru: 'Комета' }, color: '#ff9a4d', sprite: 'long', clicks: 58, time: 2400, points: 650, xp: 260,
       desc: { uk: 'Подія «Зорепад». Падає з неба.', en: 'Starfall event. Falls from the sky.', ru: 'Событие «Звездопад». Падает с неба.' } },
-    { id: 'bloomfish', rarity: 'mythic', name: { uk: 'Квіткова рибка', en: 'Bloomfish', ru: 'Цветочная рыбка' }, color: '#ff7ad9', sprite: 'round', clicks: 47, time: 2200, points: 850, xp: 260,
+    { id: 'bloomfish', rarity: 'mythic', name: { uk: 'Квіткова рибка', en: 'Bloomfish', ru: 'Цветочная рыбка' }, color: '#ff7ad9', sprite: 'round', clicks: 51, time: 2200, points: 720, xp: 210,
       desc: { uk: 'Подія «Цвітіння». Пахне квітами.', en: 'Bloom event. Smells of flowers.', ru: 'Событие «Цветение». Пахнет цветами.' } },
   ],
 
