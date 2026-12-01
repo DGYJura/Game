@@ -137,7 +137,7 @@ class FloatText {
   update() { this.y -= 0.5; this.life--; return this.life > 0; }
   draw(ctx) {
     ctx.globalAlpha = Math.min(1, this.life / 25);
-    pxText(ctx, this.text, Math.min(Math.max(this.x, 60), 340), this.y, this.color, 8);
+    pxText(ctx, this.text, Math.min(Math.max(this.x, 60), ctx.canvas.width - 60), this.y, this.color, 8);
     ctx.globalAlpha = 1;
   }
 }
@@ -186,18 +186,160 @@ class Game {
     this.boundLoop = this.loop.bind(this);
     this.boundCanvasDown = this.onCanvasDown.bind(this);
     this.boundPanelDown = this.onPanelDown.bind(this);
+
+    // підлаштування під екран, екран не гасне, тап по полях біля карти
+    this._onResize = () => { if (this.running) this.fit(); };
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('orientationchange', () => setTimeout(this._onResize, 150));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && this.running) this.wake(); });
+    const wrap = canvas.parentElement;
+    wrap.addEventListener('pointerdown', e => {
+      if (e.target !== wrap) return;
+      e.preventDefault();
+      if (this.state === STATE.FIGHT && this.fightFish) this.tapFight();
+    });
   }
 
   sea() { return seaById(Save.data.sea); }
 
+  // ====== Розмір під екран ======
+  fit() {
+    const vw = window.innerWidth, vh = window.innerHeight, c = this.canvas, H = 300;
+    let W = Math.round(H * vw / vh);
+    W = Math.max(400, Math.min(560, W)); W -= W % 2;
+    if (c.width !== W || c.height !== H) {
+      const d = (W - c.width) / 2;
+      c.width = W; c.height = H;
+      this.ctx.imageSmoothingEnabled = false;
+      this.boat.x = W / 2; this.boat.y = H - 30;
+      if (Save.data) {
+        const bx = this.bobber.x, by = this.bobber.y;
+        this.applyLook();
+        if (this.state !== STATE.IDLE) {
+          this.bobber.x = bx + d; this.bobber.y = by;
+          this.bobberTarget.x += d; this.startBobber.x += d;
+        }
+      }
+    }
+    const k = Math.min(vw / W, vh / H);
+    c.style.width = Math.floor(W * k) + 'px';
+    c.style.height = Math.floor(H * k) + 'px';
+    // фон навколо полотна — кольори води поточного моря
+    const w = this.sea().water, n = w.length;
+    c.parentElement.style.background = 'linear-gradient(to bottom,' +
+      w.map((col, i) => col + ' ' + (i * 100 / n) + '% ' + ((i + 1) * 100 / n) + '%').join(',') + ')';
+  }
+
+  async wake() {
+    try {
+      if (navigator.wakeLock && !this._wl) {
+        this._wl = await navigator.wakeLock.request('screen');
+        this._wl.addEventListener('release', () => { this._wl = null; });
+      }
+    } catch (e) {}
+  }
+  unwake() { try { if (this._wl) this._wl.release(); } catch (e) {} this._wl = null; }
+
+  // Декор малюється в центральній рамці 400×300, по боках — край моря
+  drawScene(ctx, now, W, H) {
+    const dx = (W - 400) / 2, id = this.sea().id;
+    if (dx > 0) this.drawSides(ctx, id, now / 1000, W, H, dx);
+    ctx.save(); ctx.translate(dx, 0);
+    drawDecor(ctx, id, now, 400, H);
+    ctx.restore();
+  }
+
+  drawSides(ctx, id, t, W, H, dx) {
+    for (const side of [-1, 1]) {
+      const x0 = side < 0 ? 0 : W - dx;
+      const ex = i => (side < 0 ? i : W - i);   // x на відстані i від краю екрана
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, dx, H); ctx.clip();
+      if (id === 'bay') {
+        ctx.fillStyle = 'rgba(16,50,40,0.4)'; ctx.fillRect(x0, H - 10, dx, 10);
+        for (let i = 0; i < 6; i++) {
+          const x = ex(8 + i * 12), h = 44 + (i * 13) % 26, sw = Math.round(Math.sin(t * 1.5 + i + side) * 2), b = H - 6;
+          pxLine(ctx, x, b, x + sw, b - h, '#3f7d3a', 2);
+          ctx.fillStyle = '#7a4b22'; ctx.fillRect(x + sw - 1, b - h - 8, 4, 10);
+        }
+      } else if (id === 'sea') {
+        ctx.fillStyle = '#4a5663'; ctx.fillRect(x0, H - 14, dx, 14);
+        ctx.fillStyle = '#6e7a86'; ctx.fillRect(x0, H - 14, dx, 2);
+        for (let i = 0; i < 4; i++) {
+          const x = ex(10 + i * 14);
+          for (let y = 0; y < 26 + i * 6; y += 4) {
+            ctx.fillStyle = (y / 4) % 2 ? '#2f8a4a' : '#256e3b';
+            ctx.fillRect(x + Math.round(Math.sin(t * 1.6 + y * 0.1 + i) * 2), H - 14 - y, 3, 4);
+          }
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        for (let r = 0; r < 6; r++) {
+          const y = 22 + r * 44, off = (t * (30 + r * 6)) % 60;
+          for (let x = Math.floor(x0 / 60) * 60 - 60; x < x0 + dx + 60; x += 60) {
+            ctx.fillRect(Math.round(x + off), y, 14, 2); ctx.fillRect(Math.round(x + off) + 4, y - 2, 6, 2);
+          }
+        }
+      } else if (id === 'reef') {
+        ctx.fillStyle = '#d9c48a'; ctx.fillRect(x0, H - 8, dx, 8);
+        ctx.fillStyle = '#efdca0'; ctx.fillRect(x0, H - 8, dx, 2);
+        const cols = ['#ff6b8a', '#ffb347', '#c77dff'], b = H - 8;
+        for (let i = 0; i < 3; i++) {
+          const x = ex(14 + i * 24), h = 16 + (i * 9) % 18, c = cols[(i + (side > 0 ? 1 : 0)) % 3];
+          ctx.fillStyle = '#0b1626'; ctx.fillRect(x - 3, b - h - 1, 8, h + 1);
+          ctx.fillStyle = c; ctx.fillRect(x - 2, b - h, 6, h);
+          ctx.fillRect(x - 7, Math.round(b - h * 0.6), 5, 3); ctx.fillRect(x + 4, Math.round(b - h * 0.8), 5, 3);
+        }
+        for (let i = 0; i < 2; i++) {
+          const x = ex(80 + i * 14);
+          for (let y = 0; y < 34 + i * 8; y += 4) {
+            ctx.fillStyle = (y / 4) % 2 ? '#2f9a4a' : '#3fbf5f';
+            ctx.fillRect(x + Math.round(Math.sin(t * 1.6 + y * 0.12 + i) * 3), b - y, 3, 4);
+          }
+        }
+      } else if (id === 'arctic') {
+        for (let x = x0; x < x0 + dx; x += 4) {
+          ctx.globalAlpha = 0.10 + 0.05 * Math.sin(t + x * 0.05);
+          ctx.fillStyle = x % 24 < 12 ? '#5fe0a0' : '#b36bff';
+          ctx.fillRect(x, 0, 4, Math.round(30 + Math.sin(x * 0.04 + t * 0.6) * 14));
+        }
+        ctx.globalAlpha = 1;
+        const cx = ex(30);
+        for (let i = 0; i < 5; i++) {
+          const w = 18 + i * 9, l = Math.round(cx - w / 2), y = 52 + i * 4;
+          ctx.fillStyle = '#0b1626'; ctx.fillRect(l - 1, y - 1, w + 2, 6);
+          ctx.fillStyle = '#f4fcff'; ctx.fillRect(l, y, w, 4);
+          ctx.fillStyle = '#c3e4f7'; ctx.fillRect(Math.round(cx + w * 0.1), y, Math.round(w * 0.4), 4);
+        }
+        for (let i = 0; i < 2; i++) {
+          const x = Math.round(x0 + ((t * 5 + i * 40 + (side > 0 ? 20 : 0)) % (dx + 30)) - 15), y = 140 + i * 55;
+          ctx.fillStyle = '#0b1626'; ctx.fillRect(x - 1, y - 1, 24, 7);
+          ctx.fillStyle = '#e9f6ff'; ctx.fillRect(x, y, 22, 3);
+          ctx.fillStyle = '#9fcbe6'; ctx.fillRect(x + 2, y + 3, 18, 2);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        for (let i = 0; i < 8; i++) ctx.fillRect(Math.round(x0 + ((i * 29 + 11) % dx) + Math.sin(t + i) * 4), Math.round((t * 18 + i * 23) % H), 2, 2);
+      } else if (id === 'abyss') {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x0, 0, dx, H);
+        ctx.fillStyle = '#0a1222'; ctx.fillRect(x0, H - 110, dx, 110);
+        for (let i = 0; i < 8; i++) {
+          if (Math.floor(t * 2 + i) % 3 === 0) continue;
+          ctx.fillStyle = i % 3 === 1 ? 'rgba(255,120,220,0.8)' : 'rgba(90,255,230,0.8)';
+          ctx.fillRect(Math.round(x0 + (i * 37 + 7) % dx), Math.round((i * 53 + 13) % (H - 120) + Math.sin(t * 0.9 + i) * 6), 2, 2);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   start() {
     if (this.running || !Save.data) return;
+    this.fit();
     this.reset();
     this.running = true;
     this.lastTime = performance.now();
     this.canvas.addEventListener('pointerdown', this.boundCanvasDown);
     this.panel.addEventListener('pointerdown', this.boundPanelDown);
     this._raf = requestAnimationFrame(this.boundLoop);
+    this.wake();
   }
 
   persist() {
@@ -209,6 +351,7 @@ class Game {
   stop() {
     if (this.running) this.persist();
     this.running = false;
+    this.unwake();
     cancelAnimationFrame(this._raf);
     this.canvas.removeEventListener('pointerdown', this.boundCanvasDown);
     this.panel.removeEventListener('pointerdown', this.boundPanelDown);
@@ -582,7 +725,7 @@ class Game {
     ctx.fillStyle = 'rgba(255,255,255,0.3)';
     for (let k = 0; k < 24; k++) if ((tw + k) % 6 === 0) ctx.fillRect((k * 53) % W, (k * 37) % (H - 50), 2, 1);
 
-    drawDecor(ctx, this.sea().id, now, W, H);
+    this.drawScene(ctx, now, W, H);
     for (const a of this.ambientFish) a.draw(ctx);
     for (const r of this.rings) r.draw(ctx);
     this.drawLine(ctx);
