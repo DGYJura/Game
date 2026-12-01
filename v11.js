@@ -225,4 +225,7 @@ renderStats = function () {
 ACHIEVEMENTS.push(
   A('off1', d => d.offlineClaims || 0, 1, 1500, 1, ['Сплячий рибалка', 'Sleeping angler', 'Спящий рыбак'], ['Отримай офлайн-нагороду', 'Collect an offline reward', 'Получи офлайн-награду']),
   A('daily7', d => d.dailyStreak || 0, 7, 1000, 2, ['Постійний гість', 'Regular visitor', 'Постоянный гость'], ['Заходь у гру 7 днів поспіль', 'Play 7 days in a row', 'Заходи в игру 7 дней подряд']),
-  A('idleAll', d => ['idle1', 'idle2', '
+  A('idleAll', d => ['idle1', 'idle2', 'idle3', 'idle4'].filter(i => d.owned[i]).length, 4, 5000, 3, ['Табір готовий', 'Camp ready', 'Лагерь готов'], ['Купи всю гілку відпочинку', 'Buy the entire rest branch', 'Купи всю ветку отдыха'])
+);
+
+applyLang();
