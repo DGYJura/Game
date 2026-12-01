@@ -52,24 +52,24 @@ SPRITES.whale = [
 ICONS.clover  = ['.xx.xx..', 'xxxxxxx.', '.xxxxx..', 'xxxxxxx.', '.xx.xx..', '...k....', '...k....', '..k.....'];
 ICONS.compass = ['..xxxx..', '.xkkkkx.', 'xkkkxkkx', 'xkkxxkkx', 'xkxxxkkx', 'xkxkkkkx', '.xkkkkx.', '..xxxx..'];
 
-// ---- Нові моря ----
+// ---- Нові моря (rare / coinMul / xpMul — невеликі, риби й так дорожчають) ----
 CONFIG.seas.push(
   {
-    id: 'reef', minLevel: 9, price: 1200, rare: 0.6, coinMul: 2, xpMul: 1.7, wave: 1.6,
+    id: 'reef', minLevel: 9, price: 1200, rare: 0.25, coinMul: 1.3, xpMul: 1.2, wave: 1.6,
     name: { uk: 'Коралові рифи', en: 'Coral Reef', ru: 'Коралловые рифы' },
     desc: { uk: 'Яскраві корали й тропічна риба. Добра ціна за улов.', en: 'Bright corals and tropical fish. Great prices.', ru: 'Яркие кораллы и тропическая рыба. Хорошая цена.' },
     water: ['#2fb5c9', '#29a6bd', '#2397b0', '#1d88a2', '#187993', '#136a85'],
     fish: { clownfish: 36, parrotfish: 30, angelfish: 24, lionfish: 18, pufferfish: 12, moray: 10, seahorse: 6, manta: 5, rainbowfish: 2 },
   },
   {
-    id: 'arctic', minLevel: 14, price: 3000, rare: 0.7, coinMul: 2.6, xpMul: 2.1, wave: 0.8,
+    id: 'arctic', minLevel: 14, price: 3000, rare: 0.3, coinMul: 1.45, xpMul: 1.35, wave: 0.8,
     name: { uk: 'Арктика', en: 'Arctic', ru: 'Арктика' },
     desc: { uk: 'Крижини, північне сяйво й холодноводні велетні.', en: 'Icebergs, aurora and cold-water giants.', ru: 'Льдины, северное сияние и холодноводные гиганты.' },
     water: ['#7fb8d8', '#6fa6c9', '#5f94ba', '#4f82ab', '#41709a', '#355e88'],
     fish: { herring: 34, cod: 30, salmon: 24, halibut: 18, arcticchar: 18, icefish: 10, icesquid: 9, narwhal: 5, beluga: 5, crystal: 2 },
   },
   {
-    id: 'abyss', minLevel: 20, price: 7000, rare: 0.9, coinMul: 3.5, xpMul: 2.8, wave: 0.6,
+    id: 'abyss', minLevel: 20, price: 7000, rare: 0.4, coinMul: 1.6, xpMul: 1.5, wave: 0.6,
     name: { uk: 'Безодня', en: 'The Abyss', ru: 'Бездна' },
     desc: { uk: 'Вічна темрява, вогники й найрідкісніші чудовиська.', en: 'Eternal darkness, glowing lights and rarest monsters.', ru: 'Вечная тьма, огоньки и редчайшие чудовища.' },
     water: ['#10294a', '#0d2240', '#0a1b36', '#08152c', '#061022', '#040b19'],
@@ -141,21 +141,21 @@ const EV_PERIOD = 2 * 3600 * 1000, EV_DUR = 20 * 60 * 1000;
 const Events = {
   streak: 0, forced: null, _notified: '',
   list: [
-    { id: 'fullmoon', fish: 'moonfish', mods: { night: 0.3, nightFish: 1, rare: 0.3 },
+    { id: 'fullmoon', fish: 'moonfish', mods: { night: 0.3, nightFish: 0.5, rare: 0.2 },
       name: { uk: 'Повня', en: 'Full Moon', ru: 'Полнолуние' },
-      desc: { uk: 'Світліше вночі, нічна риба всюди, Місячна рибка', en: 'Brighter nights, night fish anywhere, Moonfish', ru: 'Светлее ночью, ночная рыба везде, Лунная рыбка' } },
-    { id: 'goldrush', fish: 'goldcarp', mods: { coins: 1, treasure: 0.1 },
+      desc: { uk: 'Світліше вночі, нічна риба частіша, Місячна рибка', en: 'Brighter nights, more night fish, Moonfish', ru: 'Светлее ночью, ночная рыба чаще, Лунная рыбка' } },
+    { id: 'goldrush', fish: 'goldcarp', mods: { coins: 0.5, treasure: 0.05 },
       name: { uk: 'Золота лихоманка', en: 'Gold Rush', ru: 'Золотая лихорадка' },
-      desc: { uk: 'Монети ×2, більше скарбів, Золотий короп', en: 'Coins ×2, more treasure, Golden carp', ru: 'Монеты ×2, больше кладов, Золотой карп' } },
-    { id: 'storm', fish: 'stormray', mods: { xp: 1, doubleCatch: 0.15, time: -0.1 },
+      desc: { uk: 'Монети +50%, більше скарбів, Золотий короп', en: 'Coins +50%, more treasure, Golden carp', ru: 'Монеты +50%, больше кладов, Золотой карп' } },
+    { id: 'storm', fish: 'stormray', mods: { xp: 0.5, doubleCatch: 0.1, time: -0.1 },
       name: { uk: 'Шторм', en: 'Storm', ru: 'Шторм' },
-      desc: { uk: 'Досвід ×2, подвійна нагорода, але менше часу на бій', en: 'XP ×2, double reward, but less fight time', ru: 'Опыт ×2, двойная награда, но меньше времени на бой' } },
-    { id: 'meteor', fish: 'cometfish', mods: { treasure: 0.25, rare: 0.5 },
+      desc: { uk: 'Досвід +50%, подвійна нагорода, але менше часу на бій', en: 'XP +50%, double reward, but less fight time', ru: 'Опыт +50%, двойная награда, но меньше времени на бой' } },
+    { id: 'meteor', fish: 'cometfish', mods: { treasure: 0.12, rare: 0.3 },
       name: { uk: 'Зорепад', en: 'Starfall', ru: 'Звездопад' },
-      desc: { uk: 'Скарби +25%, рідкісна риба +50%, Комета', en: 'Treasure +25%, rarer fish +50%, Cometfish', ru: 'Клады +25%, редкая рыба +50%, Комета' } },
-    { id: 'bloom', fish: 'bloomfish', mods: { xp: 0.5, wait: -800, doubleTap: 0.15 },
+      desc: { uk: 'Скарби +12%, рідкісна риба +30%, Комета', en: 'Treasure +12%, rarer fish +30%, Cometfish', ru: 'Клады +12%, редкая рыба +30%, Комета' } },
+    { id: 'bloom', fish: 'bloomfish', mods: { xp: 0.3, wait: -500, doubleTap: 0.1 },
       name: { uk: 'Цвітіння', en: 'Bloom', ru: 'Цветение' },
-      desc: { uk: 'Досвід +50%, швидкий поклів, подвійний тап', en: 'XP +50%, fast bites, double tap', ru: 'Опыт +50%, быстрая поклёвка, двойной тап' } },
+      desc: { uk: 'Досвід +30%, швидкий поклів, подвійний тап', en: 'XP +30%, fast bites, double tap', ru: 'Опыт +30%, быстрая поклёвка, двойной тап' } },
   ],
   current() {
     const now = Date.now();
@@ -332,27 +332,28 @@ BR.lure   = { tab: 'coins', row: 8, icon: 'moon',    color: '#cfe3ff' };
 BR.sailor = { tab: 'level', row: 5, icon: 'compass', color: '#ffb86b' };
 BR.hunter = { tab: 'level', row: 6, icon: 'eye',     color: '#b36bff' };
 
-function NR(branch, tier, cost, nm, ds, effect) {
-  const n = N(branch, tier, cost, nm[0], nm[1], ds[0], ds[1], effect);
-  n.name.ru = nm[2]; n.desc.ru = ds[2];
+// NR(гілка, рівень, ціна, [uk, en, ru], ефект) — опис генерується з ефекту
+function NR(branch, tier, cost, nm, effect) {
+  const n = N(branch, tier, cost, nm[0], nm[1], effect);
+  n.name.ru = nm[2];
   CONFIG.tree.push(n);
 }
-NR('charm', 1, 250,  ['Конюшина', 'Clover', 'Клевер'], ['Рідкісніша риба: +20%', 'Rarer fish: +20%', 'Более редкая рыба: +20%'], { rare: 0.2 });
-NR('charm', 2, 600,  ['Підкова', 'Horseshoe', 'Подкова'], ['Шанс скарбу: +6%', 'Treasure chance: +6%', 'Шанс клада: +6%'], { treasure: 0.06 });
-NR('charm', 3, 1300, ['Кроляча лапка', 'Rabbit foot', 'Кроличья лапка'], ['Рідкісніша риба +30%, подвійна нагорода +4%', 'Rarer fish +30%, double reward +4%', 'Более редкая рыба +30%, двойная награда +4%'], { rare: 0.3, doubleCatch: 0.04 });
-NR('charm', 4, 2600, ['Чотирилисник', 'Four-leaf clover', 'Четырёхлистник'], ['Рідкісніша риба +50%, скарби +8%, подвійна нагорода +5%', 'Rarer fish +50%, treasure +8%, double reward +5%', 'Более редкая рыба +50%, клады +8%, двойная награда +5%'], { rare: 0.5, treasure: 0.08, doubleCatch: 0.05 });
-NR('lure', 1, 300,  ['Місячна принада', 'Moon bait', 'Лунная приманка'], ['Шанс риби подій: +50%', 'Event fish chance: +50%', 'Шанс рыбы событий: +50%'], { eventFish: 0.5 });
-NR('lure', 2, 700,  ['Зоряна наживка', 'Star bait', 'Звёздная наживка'], ['Риба подій: ще +50%', 'Event fish: another +50%', 'Рыба событий: ещё +50%'], { eventFish: 0.5 });
-NR('lure', 3, 1500, ['Космічний гачок', 'Cosmic hook', 'Космический крючок'], ['Риба подій +75%, поклів -0.2 с', 'Event fish +75%, bites -0.2 s', 'Рыба событий +75%, поклёвка -0.2 с'], { eventFish: 0.75, wait: -200 });
-NR('lure', 4, 3000, ['Приманка богів', 'Bait of the gods', 'Приманка богов'], ['Риба подій: ще +100%', 'Event fish: another +100%', 'Рыба событий: ещё +100%'], { eventFish: 1 });
-NR('sailor', 1, 1, ['Юнга', 'Cabin boy', 'Юнга'], ['Серія уловів: +1% монет за улов, макс +10%', 'Streak: +1% coins per catch, max +10%', 'Серия: +1% монет за улов, макс +10%'], { streak: 0.01, streakCap: 0.10 });
-NR('sailor', 2, 1, ['Матрос', 'Sailor', 'Матрос'], ['Серія: ще +1% за улов, макс ще +10%', 'Streak: another +1% per catch, max +10% more', 'Серия: ещё +1% за улов, макс ещё +10%'], { streak: 0.01, streakCap: 0.10 });
-NR('sailor', 3, 2, ['Боцман', 'Boatswain', 'Боцман'], ['Серія: ще +1% за улов, макс ще +15%', 'Streak: another +1% per catch, max +15% more', 'Серия: ещё +1% за улов, макс ещё +15%'], { streak: 0.01, streakCap: 0.15 });
-NR('sailor', 4, 3, ['Капітан', 'Captain', 'Капитан'], ['Серія: ще +2% за улов, макс ще +20%', 'Streak: another +2% per catch, max +20% more', 'Серия: ещё +2% за улов, макс ещё +20%'], { streak: 0.02, streakCap: 0.20 });
-NR('hunter', 1, 1, ['Нічний зір', 'Night vision', 'Ночное зрение'], ['Вночі на 15% світліше', 'Nights are 15% brighter', 'Ночью на 15% светлее'], { night: 0.15 });
-NR('hunter', 2, 1, ['Нічний нюх', 'Night scent', 'Ночное чутьё'], ['Нічна риба частіша ×1.5', 'Night fish 1.5× more likely', 'Ночная рыба чаще ×1.5'], { nightFish: 0.5 });
-NR('hunter', 3, 2, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], ['Шанс риби подій: +50%', 'Event fish chance: +50%', 'Шанс рыбы событий: +50%'], { eventFish: 0.5 });
-NR('hunter', 4, 3, ['Володар ночі', 'Lord of the night', 'Властелин ночи'], ['Риба подій +50%, рідкісніша риба +30%, монети +10%', 'Event fish +50%, rarer fish +30%, coins +10%', 'Рыба событий +50%, редкая рыба +30%, монеты +10%'], { eventFish: 0.5, rare: 0.3, coins: 0.1 });
+NR('charm', 1, 250,  ['Конюшина', 'Clover', 'Клевер'], { rare: 0.15 });
+NR('charm', 2, 600,  ['Підкова', 'Horseshoe', 'Подкова'], { treasure: 0.04 });
+NR('charm', 3, 1300, ['Кроляча лапка', 'Rabbit foot', 'Кроличья лапка'], { rare: 0.20, doubleCatch: 0.02 });
+NR('charm', 4, 2600, ['Чотирилисник', 'Four-leaf clover', 'Четырёхлистник'], { rare: 0.30, treasure: 0.04, doubleCatch: 0.03 });
+NR('lure', 1, 300,  ['Місячна принада', 'Moon bait', 'Лунная приманка'], { eventFish: 0.3 });
+NR('lure', 2, 700,  ['Зоряна наживка', 'Star bait', 'Звёздная наживка'], { eventFish: 0.3 });
+NR('lure', 3, 1500, ['Космічний гачок', 'Cosmic hook', 'Космический крючок'], { eventFish: 0.4, wait: -150 });
+NR('lure', 4, 3000, ['Приманка богів', 'Bait of the gods', 'Приманка богов'], { eventFish: 0.5 });
+NR('sailor', 1, 1, ['Юнга', 'Cabin boy', 'Юнга'], { streak: 0.005, streakCap: 0.06 });
+NR('sailor', 2, 1, ['Матрос', 'Sailor', 'Матрос'], { streak: 0.005, streakCap: 0.06 });
+NR('sailor', 3, 2, ['Боцман', 'Boatswain', 'Боцман'], { streak: 0.005, streakCap: 0.08 });
+NR('sailor', 4, 3, ['Капітан', 'Captain', 'Капитан'], { streak: 0.01, streakCap: 0.12 });
+NR('hunter', 1, 1, ['Нічний зір', 'Night vision', 'Ночное зрение'], { night: 0.10 });
+NR('hunter', 2, 1, ['Нічний нюх', 'Night scent', 'Ночное чутьё'], { nightFish: 0.3 });
+NR('hunter', 3, 2, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], { eventFish: 0.3 });
+NR('hunter', 4, 3, ['Володар ночі', 'Lord of the night', 'Властелин ночи'], { eventFish: 0.3, rare: 0.20, coins: 0.06 });
 
 // ---- Вкладка «Бонуси»: нові рядки ----
 const _renderStatsOld = renderStats;
@@ -362,7 +363,7 @@ renderStats = function () {
   if (!list) return;
   [
     ['st_eventfish', '+' + Math.round(m.eventFish * 100) + '%', 'moon', '#cfe3ff', m.eventFish > 0],
-    ['st_streak', '+' + Math.round(m.streak * 100) + '% / ' + Math.round(m.streakCap * 100) + '%', 'compass', '#ffb86b', m.streak > 0],
+    ['st_streak', '+' + Math.round(m.streak * 100 * 10) / 10 + '% / ' + Math.round(m.streakCap * 100) + '%', 'compass', '#ffb86b', m.streak > 0],
   ].forEach(([key, val, icon, color, on]) => {
     const row = el('div', 'stat-row' + (on ? '' : ' zero'));
     row.append(iconCanvas(icon, on ? color : '#2f4660', 3), el('div', 'stat-name', t(key)), el('div', 'stat-val', val));
@@ -372,9 +373,12 @@ renderStats = function () {
 
 // ================== ДОСЯГНЕННЯ (нові) ==================
 ACHIEVEMENTS.find(a => a.id === 'spAll').need = CONFIG.fishTypes.length;
+// Ліміту рівня немає, тож «Максимум!» стало просто «Рівень 30»
+ACHIEVEMENTS.find(a => a.id === 'l30').name = { uk: 'Рівень 30', en: 'Level 30', ru: 'Уровень 30' };
 const EVENT_FISH = ['moonfish', 'goldcarp', 'stormray', 'cometfish', 'bloomfish'];
 const _evCaught = d => EVENT_FISH.filter(id => d.index[id] && d.index[id].count > 0).length;
 ACHIEVEMENTS.push(
+  A('l50',     d => d.level, 50, 4000, 3, ['Рівень 50', 'Level 50', 'Уровень 50'], ['Досягни 50 рівня', 'Reach level 50', 'Достигни 50 уровня']),
   A('c1000',   d => d.total, 1000, 4000, 5, ['Легенда рибалок', 'Angler legend', 'Легенда рыбаков'], ['Спіймай 1000 риб', 'Catch 1000 fish', 'Поймай 1000 рыб']),
   A('seas3',   d => Object.keys(d.seas || {}).length, 3, 800, 1, ['Мандрівник', 'Traveler', 'Путешественник'], ['Відкрий 3 моря', 'Unlock 3 seas', 'Открой 3 моря']),
   A('seas5',   d => Object.keys(d.seas || {}).length, 5, 4000, 3, ['Володар морів', 'Lord of the seas', 'Властелин морей'], ['Відкрий усі 5 морів', 'Unlock all 5 seas', 'Открой все 5 морей']),
