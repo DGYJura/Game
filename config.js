@@ -1,5 +1,4 @@
 // ==== НАЛАШТУВАННЯ ГРИ ====
-// Гілки дерева прокачки: row — рядок, icon — піктограма, color — колір вузлів
 const RARITY = {
   common:    { color: '#9aa7b5' },
   uncommon:  { color: '#5fd068' },
@@ -17,20 +16,57 @@ const BR = {
   xp:       { tab: 'level', row: 0, icon: 'book', color: '#7fc4ff' },
   merch:    { tab: 'level', row: 1, icon: 'coin', color: '#ffd54f' },
   instinct: { tab: 'level', row: 2, icon: 'eye',  color: '#ff8fb0' },
-  // нові гілки
   auto:   { tab: 'coins', row: 5, icon: 'bolt',  color: '#ffe14a' },
   net:    { tab: 'coins', row: 6, icon: 'net',   color: '#8fd3ff' },
   tempo:  { tab: 'level', row: 3, icon: 'clock', color: '#9be7a0' },
   luck:   { tab: 'level', row: 4, icon: 'gem',   color: '#ff9ef0' },
 };
-// ефекти: clicks, time, wait(мс), rare, coins, doubleTap, treasure, night, nightFish, xp
-function N(branch, tier, cost, nu, ne, du, de, effect) {
+
+// ---- Опис вузла генерується з його ефектів (uk / en / ru) ----
+// Ефекти: clicks, time, wait(мс), rare, coins, xp, doubleTap, treasure, doubleCatch,
+//         night, nightFish, autoTap, eventFish, streak (+ streakCap)
+const _p = v => Math.round(Math.abs(v) * 100);
+const _s = v => +(Math.abs(v) / 1000).toFixed(2);
+const _D = {
+  clicks:      { uk: v => `Менше тапів: -${_p(v)}%`, en: v => `Fewer taps: -${_p(v)}%`, ru: v => `Меньше тапов: -${_p(v)}%` },
+  time:        { uk: v => `Більше часу на бій: +${_p(v)}%`, en: v => `More fight time: +${_p(v)}%`, ru: v => `Больше времени на бой: +${_p(v)}%` },
+  wait:        { uk: v => `Швидший поклів: -${_s(v)} с`, en: v => `Faster bites: -${_s(v)} s`, ru: v => `Быстрее поклёвка: -${_s(v)} с` },
+  rare:        { uk: v => `Рідкісніша риба: +${_p(v)}%`, en: v => `Rarer fish: +${_p(v)}%`, ru: v => `Более редкая рыба: +${_p(v)}%` },
+  coins:       { uk: v => `Монети: +${_p(v)}%`, en: v => `Coins: +${_p(v)}%`, ru: v => `Монеты: +${_p(v)}%` },
+  xp:          { uk: v => `Досвід: +${_p(v)}%`, en: v => `XP: +${_p(v)}%`, ru: v => `Опыт: +${_p(v)}%` },
+  doubleTap:   { uk: v => `Подвійний тап: +${_p(v)}%`, en: v => `Double tap: +${_p(v)}%`, ru: v => `Двойной тап: +${_p(v)}%` },
+  treasure:    { uk: v => `Шанс скарбу: +${_p(v)}%`, en: v => `Treasure chance: +${_p(v)}%`, ru: v => `Шанс клада: +${_p(v)}%` },
+  doubleCatch: { uk: v => `Подвійна нагорода: +${_p(v)}%`, en: v => `Double reward: +${_p(v)}%`, ru: v => `Двойная награда: +${_p(v)}%` },
+  night:       { uk: v => `Вночі світліше: +${_p(v)}%`, en: v => `Brighter nights: +${_p(v)}%`, ru: v => `Ночью светлее: +${_p(v)}%` },
+  nightFish:   { uk: v => `Нічна риба частіша: +${_p(v)}%`, en: v => `Night fish more likely: +${_p(v)}%`, ru: v => `Ночная рыба чаще: +${_p(v)}%` },
+  autoTap:     { uk: v => `Автотап: +${v.toFixed(1)} тап/с`, en: v => `Auto-tap: +${v.toFixed(1)} taps/s`, ru: v => `Автотап: +${v.toFixed(1)} тап/с` },
+  eventFish:   { uk: v => `Шанс риби подій: +${_p(v)}%`, en: v => `Event fish chance: +${_p(v)}%`, ru: v => `Шанс рыбы событий: +${_p(v)}%` },
+  streak: {
+    uk: (v, e) => `Серія: +${+(v * 100).toFixed(1)}% монет за улов, макс +${_p(e.streakCap)}%`,
+    en: (v, e) => `Streak: +${+(v * 100).toFixed(1)}% coins per catch, max +${_p(e.streakCap)}%`,
+    ru: (v, e) => `Серия: +${+(v * 100).toFixed(1)}% монет за улов, макс +${_p(e.streakCap)}%`,
+  },
+};
+function describeEffect(e) {
+  const o = {};
+  ['uk', 'en', 'ru'].forEach(l => {
+    const parts = [];
+    for (const k in e) { if (k !== 'streakCap' && _D[k]) parts.push(_D[k][l](e[k], e)); }
+    o[l] = parts.join(', ');
+  });
+  return o;
+}
+
+// N(гілка, рівень, ціна, назва uk, назва en, ефект)
+// (старий формат з описами N(..., du, de, ефект) теж працює — описи ігноруються)
+function N(branch, tier, cost, nu, ne, ...rest) {
+  const effect = rest.length >= 3 ? rest[2] : rest[0];
   const b = BR[branch];
   return {
     id: branch + tier, branch, tab: b.tab, cur: b.tab === 'level' ? 'sp' : 'coins',
     tier, col: tier, row: b.row, icon: b.icon, color: b.color, cost,
     requires: [tier > 1 ? branch + (tier - 1) : 'root'],
-    name: { uk: nu, en: ne }, desc: { uk: du, en: de }, effect,
+    name: { uk: nu, en: ne }, desc: describeEffect(effect), effect,
   };
 }
 
@@ -165,6 +201,8 @@ const CONFIG = {
   ],
 
   // ==== МОРЯ ====
+  // rare — додатковий шанс рідкісної риби, coinMul / xpMul — множники нагороди.
+  // Риби в глибших морях і так дорожчі, тому множники невеликі.
   seas: [
     {
       id: 'bay', minLevel: 1, price: 0, rare: 0, coinMul: 1, xpMul: 1, wave: 1,
@@ -174,7 +212,7 @@ const CONFIG = {
       fish: { crucian: 40, roach: 30, ruff: 30, bream: 26, perch: 22, tench: 16, carp: 14, pike: 10, eel: 6, catfish: 5, sturgeon: 3, golden: 1 },
     },
     {
-      id: 'sea', minLevel: 5, price: 400, rare: 0.5, coinMul: 1.5, xpMul: 1.4, wave: 2.4,
+      id: 'sea', minLevel: 5, price: 400, rare: 0.2, coinMul: 1.15, xpMul: 1.1, wave: 2.4,
       name: { uk: 'Відкрите море', en: 'Open Sea', ru: 'Открытое море' },
       desc: { uk: 'Глибокі хвилі й велика здобич. Рідкісна риба трапляється частіше.', en: 'Deep waves and big catches. Rare fish bite more often.', ru: 'Глубокие волны и крупная добыча. Редкая рыба попадается чаще.' },
       water: ['#2f8fd0', '#2a80c0', '#2370ac', '#1d6098', '#175084', '#124170'],
@@ -182,116 +220,90 @@ const CONFIG = {
     },
   ],
 
+  // ==== ДЕРЕВО ПРОКАЧКИ ====
+  // Ціна: монети (вкладка coins) або очки рівня (вкладка level).
+  // Описи генеруються самі з ефектів.
   tree: [
-    N('rod', 1, 30,  'Бамбукова вудка', 'Bamboo rod',      'Менше тапів: -10%', 'Fewer taps: -10%', { clicks: -0.10 }),
-    N('rod', 2, 90,  'Скловолокно',     'Fiberglass rod',  'Менше тапів: -10%', 'Fewer taps: -10%', { clicks: -0.10 }),
-    N('rod', 3, 240, 'Карбонова вудка', 'Carbon rod',      'Менше тапів: -12%', 'Fewer taps: -12%', { clicks: -0.12 }),
-    N('rod', 4, 600, 'Золота вудка',    'Golden rod',      'Менше тапів: -15%', 'Fewer taps: -15%', { clicks: -0.15 }),
+    // --- за монети ---
+    N('rod', 1, 30,  'Бамбукова вудка', 'Bamboo rod',      { clicks: -0.06 }),
+    N('rod', 2, 90,  'Скловолокно',     'Fiberglass rod',  { clicks: -0.06 }),
+    N('rod', 3, 240, 'Карбонова вудка', 'Carbon rod',      { clicks: -0.08 }),
+    N('rod', 4, 600, 'Золота вудка',    'Golden rod',      { clicks: -0.10 }),
 
-    N('line', 1, 25,  'Міцна волосінь', 'Strong line',     'Більше часу на бій: +10%', 'More fight time: +10%', { time: 0.10 }),
-    N('line', 2, 80,  'Плетений шнур',  'Braided cord',    'Більше часу на бій: +10%', 'More fight time: +10%', { time: 0.10 }),
-    N('line', 3, 220, 'Титановий трос', 'Titanium cable',  'Більше часу на бій: +15%', 'More fight time: +15%', { time: 0.15 }),
-    N('line', 4, 520, 'Світлова нитка', 'Light thread',    'Більше часу на бій: +15%', 'More fight time: +15%', { time: 0.15 }),
+    N('line', 1, 25,  'Міцна волосінь', 'Strong line',     { time: 0.06 }),
+    N('line', 2, 80,  'Плетений шнур',  'Braided cord',    { time: 0.06 }),
+    N('line', 3, 220, 'Титановий трос', 'Titanium cable',  { time: 0.08 }),
+    N('line', 4, 520, 'Світлова нитка', 'Light thread',    { time: 0.10 }),
 
-    N('bait', 1, 40,  'Черв’як',        'Worm',            'Рідкісніша риба: +30%', 'Rarer fish: +30%', { rare: 0.3 }),
-    N('bait', 2, 110, 'Свіжа наживка',  'Fresh bait',      'Швидший поклів: -0.4 с', 'Faster bites: -0.4 s', { wait: -400 }),
-    N('bait', 3, 280, 'Світна принада', 'Glow lure',       'Рідкісніша риба: +50%', 'Rarer fish: +50%', { rare: 0.5 }),
-    N('bait', 4, 520, 'Нічна принада',  'Night lure',      'Нічна риба частіша ×2, поклів -0.3 с', 'Night fish 2× more likely, bites -0.3 s', { nightFish: 1, wait: -300 }),
+    N('bait', 1, 40,  'Черв’як',        'Worm',            { rare: 0.20 }),
+    N('bait', 2, 110, 'Свіжа наживка',  'Fresh bait',      { wait: -300 }),
+    N('bait', 3, 280, 'Світна принада', 'Glow lure',       { rare: 0.30 }),
+    N('bait', 4, 520, 'Нічна принада',  'Night lure',      { nightFish: 0.6, wait: -200 }),
 
-    N('boat', 1, 60,  'Міцний корпус',  'Sturdy hull',     'Монет за рибу: +15%', 'Coins per fish: +15%', { coins: 0.15 }),
-    N('boat', 2, 150, 'Ліхтар',         'Lantern',         'Вночі на 40% світліше', 'Nights are 40% brighter', { night: 0.4 }),
-    N('boat', 3, 400, 'Мотор',          'Motor',           'Монети +20%, поклів -0.3 с', 'Coins +20%, bites -0.3 s', { coins: 0.2, wait: -300 }),
-    N('boat', 4, 800, 'Прапор капітана', 'Captain flag',   'Монет за рибу: +25%', 'Coins per fish: +25%', { coins: 0.25 }),
+    N('boat', 1, 60,  'Міцний корпус',   'Sturdy hull',    { coins: 0.08 }),
+    N('boat', 2, 150, 'Ліхтар',          'Lantern',        { night: 0.4 }),
+    N('boat', 3, 400, 'Мотор',           'Motor',          { coins: 0.10, wait: -200 }),
+    N('boat', 4, 800, 'Прапор капітана', 'Captain flag',   { coins: 0.12 }),
 
-    N('skill', 1, 50,  'Міцна хватка',  'Firm grip',       '20% шанс, що тап рахується двічі', '20% chance a tap counts twice', { doubleTap: 0.2 }),
-    N('skill', 2, 160, 'Залізна хватка', 'Iron grip',      'Ще +20% до подвійного тапу', 'Another +20% double-tap chance', { doubleTap: 0.2 }),
-    N('skill', 3, 350, 'Нюх на скарби', 'Treasure sense',  '12% шанс скарбу (+100% монет)', '12% chance of treasure (+100% coins)', { treasure: 0.12 }),
-    N('skill', 4, 700, 'Везунчик',      'Lucky charm',     'Рідкісніша риба +40%, скарби +8%', 'Rarer fish +40%, treasure +8%', { rare: 0.4, treasure: 0.08 }),
+    N('skill', 1, 50,  'Міцна хватка',   'Firm grip',      { doubleTap: 0.15 }),
+    N('skill', 2, 160, 'Залізна хватка', 'Iron grip',      { doubleTap: 0.15 }),
+    N('skill', 3, 350, 'Нюх на скарби',  'Treasure sense', { treasure: 0.08 }),
+    N('skill', 4, 700, 'Везунчик',       'Lucky charm',    { rare: 0.25, treasure: 0.05 }),
 
-    N('xp', 1, 1, 'Допитливий', 'Curious', 'Досвід: +15%', 'XP: +15%', { xp: 0.15 }),
-    N('xp', 2, 1, 'Знавець', 'Connoisseur', 'Досвід: +20%', 'XP: +20%', { xp: 0.20 }),
-    N('xp', 3, 2, 'Експерт', 'Expert', 'Досвід: +25%', 'XP: +25%', { xp: 0.25 }),
-    N('xp', 4, 3, 'Мудрець', 'Sage', 'Досвід: +40%', 'XP: +40%', { xp: 0.40 }),
-    N('merch', 1, 1, 'Торговець', 'Trader', 'Монети: +8%', 'Coins: +8%', { coins: 0.08 }),
-    N('merch', 2, 1, 'Ринок', 'Market', 'Монети: +10%', 'Coins: +10%', { coins: 0.10 }),
-    N('merch', 3, 2, 'Купець', 'Merchant', 'Монети: +12%', 'Coins: +12%', { coins: 0.12 }),
-    N('merch', 4, 3, 'Магнат', 'Tycoon', 'Монети: +20%', 'Coins: +20%', { coins: 0.20 }),
-    N('instinct', 1, 1, 'Чуття', 'Sense', 'Швидший поклів: -0.3 с', 'Faster bites: -0.3 s', { wait: -300 }),
-    N('instinct', 2, 1, 'Реакція', 'Reflex', 'Більше часу на бій: +10%', 'More fight time: +10%', { time: 0.10 }),
-    N('instinct', 3, 2, 'Інтуїція', 'Intuition', 'Рідкісніша риба +30%, подвійний тап +10%', 'Rarer fish +30%, double tap +10%', { rare: 0.3, doubleTap: 0.1 }),
-    N('instinct', 4, 3, 'Шосте чуття', 'Sixth sense', 'Рідкісніша риба +50%, тапів -10%', 'Rarer fish +50%, taps -10%', { rare: 0.5, clicks: -0.1 }),
+    N('auto', 1, 150,  'Таймер',         'Timer',            { autoTap: 0.4 }),
+    N('auto', 2, 400,  'Механічна рука', 'Mechanical hand',  { autoTap: 0.4 }),
+    N('auto', 3, 850,  'Сервопривід',    'Servo drive',      { autoTap: 0.6 }),
+    N('auto', 4, 1500, 'Робо-рибалка',   'Robo-angler',      { autoTap: 0.8 }),
 
-    N('auto', 1, 150,  'Таймер',          'Timer',         'Автотап: 0.8 тапу/с', 'Auto-tap: 0.8 taps/s', { autoTap: 0.8 }),
-    N('auto', 2, 400,  'Механічна рука',  'Mechanical hand', 'Автотап: ще +0.8 тапу/с', 'Auto-tap: another +0.8 taps/s', { autoTap: 0.8 }),
-    N('auto', 3, 850,  'Сервопривід',     'Servo drive',   'Автотап: ще +1.2 тапу/с', 'Auto-tap: another +1.2 taps/s', { autoTap: 1.2 }),
-    N('auto', 4, 1500, 'Робо-рибалка',    'Robo-angler',   'Автотап: ще +1.5 тапу/с', 'Auto-tap: another +1.5 taps/s', { autoTap: 1.5 }),
-    N('net', 1, 200,  'Сачок',  'Landing net', '5% шанс подвійної нагороди', '5% chance of double reward', { doubleCatch: 0.05 }),
-    N('net', 2, 500,  'Підсак', 'Dip net',     'Подвійна нагорода: ще +5%', 'Double reward: another +5%', { doubleCatch: 0.05 }),
-    N('net', 3, 1000, 'Сітка',  'Fishing net', 'Подвійна нагорода: ще +7%', 'Double reward: another +7%', { doubleCatch: 0.07 }),
-    N('net', 4, 1800, 'Невід',  'Seine net',   'Подвійна нагорода: ще +8%', 'Double reward: another +8%', { doubleCatch: 0.08 }),
-    N('tempo', 1, 1, 'Ритм',         'Rhythm',    'Автотап: +0.5 тапу/с', 'Auto-tap: +0.5 taps/s', { autoTap: 0.5 }),
-    N('tempo', 2, 1, 'Спритність',   'Agility',   'Менше тапів: -8%', 'Fewer taps: -8%', { clicks: -0.08 }),
-    N('tempo', 3, 2, 'Майстерність', 'Mastery',   'Автотап +0.7 тапу/с, час на бій +10%', 'Auto-tap +0.7 taps/s, fight time +10%', { autoTap: 0.7, time: 0.10 }),
-    N('tempo', 4, 3, 'Віртуоз',      'Virtuoso',  'Автотап +1 тап/с, менше тапів: -10%', 'Auto-tap +1 tap/s, fewer taps: -10%', { autoTap: 1, clicks: -0.10 }),
-    N('luck', 1, 1, 'Талісман',      'Talisman',  'Шанс скарбу: +6%', 'Treasure chance: +6%', { treasure: 0.06 }),
-    N('luck', 2, 1, 'Фортуна',       'Fortune',   'Подвійна нагорода: +5%', 'Double reward: +5%', { doubleCatch: 0.05 }),
-    N('luck', 3, 2, 'Щасливий день', 'Lucky day', 'Рідкісніша риба +40%, скарби +6%', 'Rarer fish +40%, treasure +6%', { rare: 0.4, treasure: 0.06 }),
-    N('luck', 4, 3, 'Золота зірка',  'Gold star', 'Подвійна нагорода +10%, монети +10%', 'Double reward +10%, coins +10%', { doubleCatch: 0.10, coins: 0.10 }),
+    N('net', 1, 200,  'Сачок',  'Landing net', { doubleCatch: 0.03 }),
+    N('net', 2, 500,  'Підсак', 'Dip net',     { doubleCatch: 0.03 }),
+    N('net', 3, 1000, 'Сітка',  'Fishing net', { doubleCatch: 0.04 }),
+    N('net', 4, 1800, 'Невід',  'Seine net',   { doubleCatch: 0.05 }),
+
+    // --- за очки рівня ---
+    N('xp', 1, 1, 'Допитливий', 'Curious',     { xp: 0.10 }),
+    N('xp', 2, 1, 'Знавець',    'Connoisseur', { xp: 0.10 }),
+    N('xp', 3, 2, 'Експерт',    'Expert',      { xp: 0.15 }),
+    N('xp', 4, 3, 'Мудрець',    'Sage',        { xp: 0.25 }),
+
+    N('merch', 1, 1, 'Торговець', 'Trader',   { coins: 0.04 }),
+    N('merch', 2, 1, 'Ринок',     'Market',   { coins: 0.05 }),
+    N('merch', 3, 2, 'Купець',    'Merchant', { coins: 0.06 }),
+    N('merch', 4, 3, 'Магнат',    'Tycoon',   { coins: 0.10 }),
+
+    N('instinct', 1, 1, 'Чуття',       'Sense',       { wait: -200 }),
+    N('instinct', 2, 1, 'Реакція',     'Reflex',      { time: 0.06 }),
+    N('instinct', 3, 2, 'Інтуїція',    'Intuition',   { rare: 0.20, doubleTap: 0.05 }),
+    N('instinct', 4, 3, 'Шосте чуття', 'Sixth sense', { rare: 0.30, clicks: -0.05 }),
+
+    N('tempo', 1, 1, 'Ритм',         'Rhythm',  { autoTap: 0.3 }),
+    N('tempo', 2, 1, 'Спритність',   'Agility', { clicks: -0.04 }),
+    N('tempo', 3, 2, 'Майстерність', 'Mastery', { autoTap: 0.4, time: 0.06 }),
+    N('tempo', 4, 3, 'Віртуоз',      'Virtuoso', { autoTap: 0.6, clicks: -0.05 }),
+
+    N('luck', 1, 1, 'Талісман',      'Talisman',  { treasure: 0.04 }),
+    N('luck', 2, 1, 'Фортуна',       'Fortune',   { doubleCatch: 0.03 }),
+    N('luck', 3, 2, 'Щасливий день', 'Lucky day', { rare: 0.25, treasure: 0.04 }),
+    N('luck', 4, 3, 'Золота зірка',  'Gold star', { doubleCatch: 0.06, coins: 0.06 }),
   ],
 };
 
-// ---- Російські назви вузлів дерева ----
-const RU_TREE = {
-  rod1: ['Бамбуковая удочка', 'Меньше тапов: -10%'],
-  rod2: ['Стекловолокно', 'Меньше тапов: -10%'],
-  rod3: ['Карбоновая удочка', 'Меньше тапов: -12%'],
-  rod4: ['Золотая удочка', 'Меньше тапов: -15%'],
-  line1: ['Прочная леска', 'Больше времени на бой: +10%'],
-  line2: ['Плетёный шнур', 'Больше времени на бой: +10%'],
-  line3: ['Титановый трос', 'Больше времени на бой: +15%'],
-  line4: ['Световая нить', 'Больше времени на бой: +15%'],
-  bait1: ['Червяк', 'Более редкая рыба: +30%'],
-  bait2: ['Свежая наживка', 'Быстрее поклёвка: -0.4 с'],
-  bait3: ['Светящаяся приманка', 'Более редкая рыба: +50%'],
-  bait4: ['Ночная приманка', 'Ночная рыба чаще ×2, поклёвка -0.3 с'],
-  boat1: ['Прочный корпус', 'Монет за рыбу: +15%'],
-  boat2: ['Фонарь', 'Ночью на 40% светлее'],
-  boat3: ['Мотор', 'Монеты +20%, поклёвка -0.3 с'],
-  boat4: ['Флаг капитана', 'Монет за рыбу: +25%'],
-  skill1: ['Крепкая хватка', '20% шанс, что тап засчитается дважды'],
-  skill2: ['Железная хватка', 'Ещё +20% к двойному тапу'],
-  skill3: ['Нюх на сокровища', '12% шанс клада (+100% монет)'],
-  skill4: ['Везунчик', 'Более редкая рыба +40%, клады +8%'],
-  xp1: ['Любознательный', 'Опыт: +15%'],
-  xp2: ['Знаток', 'Опыт: +20%'],
-  xp3: ['Эксперт', 'Опыт: +25%'],
-  xp4: ['Мудрец', 'Опыт: +40%'],
-  merch1: ['Торговец', 'Монеты: +8%'],
-  merch2: ['Рынок', 'Монеты: +10%'],
-  merch3: ['Купец', 'Монеты: +12%'],
-  merch4: ['Магнат', 'Монеты: +20%'],
-  instinct1: ['Чутьё', 'Быстрее поклёвка: -0.3 с'],
-  instinct2: ['Реакция', 'Больше времени на бой: +10%'],
-  instinct3: ['Интуиция', 'Более редкая рыба +30%, двойной тап +10%'],
-  instinct4: ['Шестое чувство', 'Более редкая рыба +50%, тапов -10%'],
-  auto1: ['Таймер', 'Автотап: 0.8 тапа/с'],
-  auto2: ['Механическая рука', 'Автотап: ещё +0.8 тапа/с'],
-  auto3: ['Серводвигатель', 'Автотап: ещё +1.2 тапа/с'],
-  auto4: ['Робо-рыбак', 'Автотап: ещё +1.5 тапа/с'],
-  net1: ['Подсачек', '5% шанс двойной награды'],
-  net2: ['Подсак', 'Двойная награда: ещё +5%'],
-  net3: ['Сеть', 'Двойная награда: ещё +7%'],
-  net4: ['Невод', 'Двойная награда: ещё +8%'],
-  tempo1: ['Ритм', 'Автотап: +0.5 тапа/с'],
-  tempo2: ['Проворство', 'Меньше тапов: -8%'],
-  tempo3: ['Мастерство', 'Автотап +0.7 тапа/с, время на бой +10%'],
-  tempo4: ['Виртуоз', 'Автотап +1 тап/с, меньше тапов: -10%'],
-  luck1: ['Талисман', 'Шанс клада: +6%'],
-  luck2: ['Фортуна', 'Двойная награда: +5%'],
-  luck3: ['Счастливый день', 'Более редкая рыба +40%, клады +6%'],
-  luck4: ['Золотая звезда', 'Двойная награда +10%, монеты +10%'],
+// ---- Російські назви вузлів (описи генеруються автоматично) ----
+const RU_NAMES = {
+  rod1: 'Бамбуковая удочка', rod2: 'Стекловолокно', rod3: 'Карбоновая удочка', rod4: 'Золотая удочка',
+  line1: 'Прочная леска', line2: 'Плетёный шнур', line3: 'Титановый трос', line4: 'Световая нить',
+  bait1: 'Червяк', bait2: 'Свежая наживка', bait3: 'Светящаяся приманка', bait4: 'Ночная приманка',
+  boat1: 'Прочный корпус', boat2: 'Фонарь', boat3: 'Мотор', boat4: 'Флаг капитана',
+  skill1: 'Крепкая хватка', skill2: 'Железная хватка', skill3: 'Нюх на сокровища', skill4: 'Везунчик',
+  xp1: 'Любознательный', xp2: 'Знаток', xp3: 'Эксперт', xp4: 'Мудрец',
+  merch1: 'Торговец', merch2: 'Рынок', merch3: 'Купец', merch4: 'Магнат',
+  instinct1: 'Чутьё', instinct2: 'Реакция', instinct3: 'Интуиция', instinct4: 'Шестое чувство',
+  auto1: 'Таймер', auto2: 'Механическая рука', auto3: 'Серводвигатель', auto4: 'Робо-рыбак',
+  net1: 'Подсачек', net2: 'Подсак', net3: 'Сеть', net4: 'Невод',
+  tempo1: 'Ритм', tempo2: 'Проворство', tempo3: 'Мастерство', tempo4: 'Виртуоз',
+  luck1: 'Талисман', luck2: 'Фортуна', luck3: 'Счастливый день', luck4: 'Золотая звезда',
 };
-CONFIG.tree.forEach(n => { const r = RU_TREE[n.id]; if (r) { n.name.ru = r[0]; n.desc.ru = r[1]; } });
+CONFIG.tree.forEach(n => { if (RU_NAMES[n.id]) n.name.ru = RU_NAMES[n.id]; });
 
 const fishById = id => CONFIG.fishTypes.find(f => f.id === id);
 const seaById = id => CONFIG.seas.find(s => s.id === id) || CONFIG.seas[0];
@@ -334,18 +346,16 @@ const Stats = {
   wait:   m => Math.max(800, CONFIG.waitDuration + m.wait),
 };
 
-// ==== РІВНІ: досвід за рибу, 1 очко за рівень ====
+// ==== РІВНІ: досвід за рибу, 1 очко за рівень. Ліміту рівня немає. ====
 const Level = {
-  max: 30,
+  max: Infinity,
   need: l => Math.round(30 + 14 * (l - 1) + 1.2 * (l - 1) * (l - 1)),
   add(amount) {
     const d = Save.data;
     let ups = 0;
-    if (d.level >= this.max) return 0;
     d.xp += amount;
-    while (d.level < this.max && d.xp >= this.need(d.level)) { d.xp -= this.need(d.level); d.level++; d.sp++; ups++; }
-    if (d.level >= this.max) d.xp = 0;
+    while (d.xp >= this.need(d.level)) { d.xp -= this.need(d.level); d.level++; d.sp++; ups++; }
     return ups;
   },
-  pct: d => d.level >= Level.max ? 100 : d.xp / Level.need(d.level) * 100,
+  pct: d => d.xp / Level.need(d.level) * 100,
 };
