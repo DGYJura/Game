@@ -10,6 +10,7 @@ ICONS.zzz    = ['xxxxxx..', '....x...', '...x....', '..x.....', 'xxxxxx..', '...
 ICONS.target = ['..xxxx..', '.x....x.', 'x..xx..x', 'x.x..x.x', 'x.x..x.x', 'x..xx..x', '.x....x.', '..xxxx..'];
 ICONS.shield = ['xxxxxxxx', 'xkkkkkkx', 'xkkkkkkx', 'xkkkkkkx', '.xkkkkx.', '.xkkkkx.', '..xkkx..', '...xx...'];
 
+// ---- Декор нових морів (Рифи, Арктика, Безодня) ----
 const _drawDecorOld = drawDecor;
 drawDecor = function (ctx, id, now, W, H) {
   const t = now / 1000;
@@ -68,6 +69,7 @@ drawDecor = function (ctx, id, now, W, H) {
   } else _drawDecorOld(ctx, id, now, W, H);
 };
 
+// ================== ПОДІЇ ==================
 const EV_PERIOD = 2 * 3600 * 1000, EV_DUR = 20 * 60 * 1000;
 const Events = {
   streak: 0, forced: null, _notified: '',
