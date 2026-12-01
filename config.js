@@ -203,7 +203,7 @@ const CONFIG = {
       fish: { crucian: 40, roach: 30, ruff: 30, bream: 26, perch: 22, tench: 16, carp: 14, pike: 10, eel: 6, catfish: 5, sturgeon: 3, golden: 1 },
     },
     {
-      id: 'sea', minLevel: 5, price: 400, rare: 0.2, coinMul: 1.15, xpMul: 1.1, wave: 2.4,
+      id: 'sea', minLevel: 5, price: 500, rare: 0.2, coinMul: 1.15, xpMul: 1.1, wave: 2.4,
       name: { uk: 'Відкрите море', en: 'Open Sea', ru: 'Открытое море' },
       desc: { uk: 'Глибокі хвилі й велика здобич. Рідкісна риба трапляється частіше.', en: 'Deep waves and big catches. Rare fish bite more often.', ru: 'Глубокие волны и крупная добыча. Редкая рыба попадается чаще.' },
       water: ['#2f8fd0', '#2a80c0', '#2370ac', '#1d6098', '#175084', '#124170'],
