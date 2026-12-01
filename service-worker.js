@@ -1,4 +1,4 @@
-const VERSION = 'v1.0.7'; // <--- Оновили версію
+const VERSION = 'v1.0.8'; // <--- Оновили версію
 const CACHE = 'fishing-' + VERSION;
 
 const ASSETS = [
