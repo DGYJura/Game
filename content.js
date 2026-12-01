@@ -300,7 +300,6 @@ NR('hunter', 2, 1, ['Нічний нюх', 'Night scent', 'Ночное чуть
 NR('hunter', 3, 2, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], { eventFish: 0.3 });
 NR('hunter', 4, 3, ['Володар ночі', 'Lord of the night', 'Властелин ночи'], { eventFish: 0.3, rare: 0.20, coins: 0.06 });
 
-// Нові гілки з v11
 NR('idle', 1, 1500,  ['Спальний мішок', 'Sleeping bag', 'Спальник'], { offline: 0.06, offlineHours: 2 });
 NR('idle', 2, 3500,  ['Намет', 'Tent', 'Палатка'], { offline: 0.04, offlineHours: 2 });
 NR('idle', 3, 7000,  ['Табір', 'Camp', 'Лагерь'], { offline: 0.05, offlineHours: 4 });
@@ -328,23 +327,5 @@ renderStats = function () {
     list.appendChild(row);
   });
 };
-
-ACHIEVEMENTS.find(a => a.id === 'spAll').need = CONFIG.fishTypes.length;
-ACHIEVEMENTS.find(a => a.id === 'l30').name = { uk: 'Рівень 30', en: 'Level 30', ru: 'Уровень 30' };
-const EVENT_FISH = ['moonfish', 'goldcarp', 'stormray', 'cometfish', 'bloomfish'];
-const _evCaught = d => EVENT_FISH.filter(id => d.index[id] && d.index[id].count > 0).length;
-ACHIEVEMENTS.push(
-  A('l50',     d => d.level, 50, 4000, 3, ['Рівень 50', 'Level 50', 'Уровень 50'], ['Досягни 50 рівня', 'Reach level 50', 'Достигни 50 уровня']),
-  A('c1000',   d => d.total, 1000, 4000, 5, ['Легенда рибалок', 'Angler legend', 'Легенда рыбаков'], ['Спіймай 1000 риб', 'Catch 1000 fish', 'Поймай 1000 рыб']),
-  A('seas3',   d => Object.keys(d.seas || {}).length, 3, 800, 1, ['Мандрівник', 'Traveler', 'Путешественник'], ['Відкрий 3 моря', 'Unlock 3 seas', 'Открой 3 моря']),
-  A('seas5',   d => Object.keys(d.seas || {}).length, 5, 4000, 3, ['Володар морів', 'Lord of the seas', 'Властелин морей'], ['Відкрий усі 5 морів', 'Unlock all 5 seas', 'Открой все 5 морей']),
-  A('st10',    d => d.bestStreak || 0, 10, 400, 0, ['Без промахів', 'No misses', 'Без промахов'], ['10 уловів поспіль без втеч', '10 catches in a row', '10 уловов подряд без побегов']),
-  A('st25',    d => d.bestStreak || 0, 25, 1500, 2, ['Залізні нерви', 'Nerves of steel', 'Стальные нервы'], ['25 уловів поспіль без втеч', '25 catches in a row', '25 уловов подряд без побегов']),
-  A('ev1',     d => _evCaught(d), 1, 500, 1, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], ['Спіймай рибу події', 'Catch an event fish', 'Поймай рыбу события']),
-  A('ev3',     d => _evCaught(d), 3, 1500, 2, ['Колекція подій', 'Event collection', 'Коллекция событий'], ['Спіймай 3 риби подій', 'Catch 3 event fish', 'Поймай 3 рыбы событий']),
-  A('evAll',   d => _evCaught(d), 5, 4000, 5, ['Володар подій', 'Event master', 'Властелин событий'], ['Спіймай усіх 5 риб подій', 'Catch all 5 event fish', 'Поймай всех 5 рыб событий']),
-  A('mega',    d => (d.index.megalodon && d.index.megalodon.count) ? 1 : 0, 1, 3000, 3, ['Монстр безодні', 'Abyss monster', 'Монстр бездны'], ['Спіймай Мегалодона', 'Catch the Megalodon', 'Поймай Мегалодона']),
-  A('n50',     d => CONFIG.tree.filter(n => d.owned[n.id]).length, 50, 2000, 3, ['Майстер-інженер', 'Master engineer', 'Мастер-инженер'], ['Купи 50 вузлів прокачки', 'Buy 50 upgrade nodes', 'Купи 50 узлов прокачки'])
-);
 
 applyLang();
