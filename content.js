@@ -1,9 +1,4 @@
-// ================== КОНТЕНТ: події, 3 моря, нові прокачки ==================
-
-RARITY.mythic = { color: '#ff5c8a' };
-Object.assign(I18N.uk, { r_mythic: 'Міфічна', evNow: 'ПОДІЯ', evNext: 'Наступна подія', evStart: 'ПОЧАЛАСЬ ПОДІЯ!', st_eventfish: 'Шанс риби подій', st_streak: 'Серія уловів', streakChip: 'Серія' });
-Object.assign(I18N.en, { r_mythic: 'Mythic', evNow: 'EVENT', evNext: 'Next event', evStart: 'EVENT STARTED!', st_eventfish: 'Event fish chance', st_streak: 'Catch streak', streakChip: 'Streak' });
-Object.assign(I18N.ru, { r_mythic: 'Мифическая', evNow: 'СОБЫТИЕ', evNext: 'Следующее событие', evStart: 'НАЧАЛОСЬ СОБЫТИЕ!', st_eventfish: 'Шанс рыбы событий', st_streak: 'Серия уловов', streakChip: 'Серия' });
+// ================== КОНТЕНТ: події та декорації ==================
 
 SPRITES.ray = ['.....bbbbbb.....','...bbbbbbbbbb...','.bbbbbbbbbbbbbb.','dbbbbbbbbbbbebbb','.wwwwwwwwwwwwww.','..wwwwwwwwwwww..','....wwwwwwww....','dddd............'];
 SPRITES.squid = ['..bbbb......','.bbbbbbb....','bbbbbbbbbb..','bbbbbbbbbeb.','bbbbbbbbbbb.','.bbbbbbbb...','.d.d.d.d.d..','..d.d.d.d...'];
@@ -14,30 +9,6 @@ ICONS.compass = ['..xxxx..', '.xkkkkx.', 'xkkkxkkx', 'xkkxxkkx', 'xkxxxkkx', 'xk
 ICONS.zzz    = ['xxxxxx..', '....x...', '...x....', '..x.....', 'xxxxxx..', '....xxx.', '.....x..', '....xxx.'];
 ICONS.target = ['..xxxx..', '.x....x.', 'x..xx..x', 'x.x..x.x', 'x.x..x.x', 'x..xx..x', '.x....x.', '..xxxx..'];
 ICONS.shield = ['xxxxxxxx', 'xkkkkkkx', 'xkkkkkkx', 'xkkkkkkx', '.xkkkkx.', '.xkkkkx.', '..xkkx..', '...xx...'];
-
-CONFIG.seas.push(
-  {
-    id: 'reef', minLevel: 9, price: 1200, rare: 0.25, coinMul: 1.3, xpMul: 1.2, wave: 1.6,
-    name: { uk: 'Коралові рифи', en: 'Coral Reef', ru: 'Коралловые рифы' },
-    desc: { uk: 'Яскраві корали й тропічна риба. Добра ціна за улов.', en: 'Bright corals and tropical fish. Great prices.', ru: 'Яркие кораллы и тропическая рыба. Хорошая цена.' },
-    water: ['#2fb5c9', '#29a6bd', '#2397b0', '#1d88a2', '#187993', '#136a85'],
-    fish: { clownfish: 36, parrotfish: 30, angelfish: 24, lionfish: 18, pufferfish: 12, moray: 10, seahorse: 6, manta: 5, rainbowfish: 2 },
-  },
-  {
-    id: 'arctic', minLevel: 14, price: 3000, rare: 0.3, coinMul: 1.45, xpMul: 1.35, wave: 0.8,
-    name: { uk: 'Арктика', en: 'Arctic', ru: 'Арктика' },
-    desc: { uk: 'Крижини, північне сяйво й холодноводні велетні.', en: 'Icebergs, aurora and cold-water giants.', ru: 'Льдины, северное сияние и холодноводные гиганты.' },
-    water: ['#7fb8d8', '#6fa6c9', '#5f94ba', '#4f82ab', '#41709a', '#355e88'],
-    fish: { herring: 34, cod: 30, salmon: 24, halibut: 18, arcticchar: 18, icefish: 10, icesquid: 9, narwhal: 5, beluga: 5, crystal: 2 },
-  },
-  {
-    id: 'abyss', minLevel: 20, price: 7000, rare: 0.4, coinMul: 1.6, xpMul: 1.5, wave: 0.6,
-    name: { uk: 'Безодня', en: 'The Abyss', ru: 'Бездна' },
-    desc: { uk: 'Вічна темрява, вогники й найрідкісніші чудовиська.', en: 'Eternal darkness, glowing lights and rarest monsters.', ru: 'Вечная тьма, огоньки и редчайшие чудовища.' },
-    water: ['#10294a', '#0d2240', '#0a1b36', '#08152c', '#061022', '#040b19'],
-    fish: { lantern: 34, viperfish: 24, gulper: 14, angler: 12, giantsquid: 6, oarfish: 6, deepshark: 5, megalodon: 2, abyssalpearl: 2 },
-  }
-);
 
 const _drawDecorOld = drawDecor;
 drawDecor = function (ctx, id, now, W, H) {
@@ -269,49 +240,6 @@ function updateChips() {
 }
 setInterval(updateChips, 1000);
 updateChips();
-
-BR.charm  = { tab: 'coins', row: 7, icon: 'clover',  color: '#7bd16a' };
-BR.lure   = { tab: 'coins', row: 8, icon: 'moon',    color: '#cfe3ff' };
-BR.sailor = { tab: 'level', row: 5, icon: 'compass', color: '#ffb86b' };
-BR.hunter = { tab: 'level', row: 6, icon: 'eye',     color: '#b36bff' };
-BR.idle    = { tab: 'coins', row: 9,  icon: 'zzz',    color: '#a0b8ff' };
-BR.tactics = { tab: 'coins', row: 10, icon: 'target', color: '#ff8a65' };
-BR.wisdom  = { tab: 'level', row: 7,  icon: 'shield', color: '#ffd27a' };
-
-function NR(branch, tier, cost, nm, effect) {
-  const n = N(branch, tier, cost, nm[0], nm[1], effect);
-  n.name.ru = nm[2];
-  CONFIG.tree.push(n);
-}
-NR('charm', 1, 250,  ['Конюшина', 'Clover', 'Клевер'], { rare: 0.15 });
-NR('charm', 2, 600,  ['Підкова', 'Horseshoe', 'Подкова'], { treasure: 0.04 });
-NR('charm', 3, 1300, ['Кроляча лапка', 'Rabbit foot', 'Кроличья лапка'], { rare: 0.20, doubleCatch: 0.02 });
-NR('charm', 4, 2600, ['Чотирилисник', 'Four-leaf clover', 'Четырёхлистник'], { rare: 0.30, treasure: 0.04, doubleCatch: 0.03 });
-NR('lure', 1, 300,  ['Місячна принада', 'Moon bait', 'Лунная приманка'], { eventFish: 0.3 });
-NR('lure', 2, 700,  ['Зоряна наживка', 'Star bait', 'Звёздная наживка'], { eventFish: 0.3 });
-NR('lure', 3, 1500, ['Космічний гачок', 'Cosmic hook', 'Космический крючок'], { eventFish: 0.4, wait: -150 });
-NR('lure', 4, 3000, ['Приманка богів', 'Bait of the gods', 'Приманка богов'], { eventFish: 0.5 });
-NR('sailor', 1, 1, ['Юнга', 'Cabin boy', 'Юнга'], { streak: 0.005, streakCap: 0.06 });
-NR('sailor', 2, 1, ['Матрос', 'Sailor', 'Матрос'], { streak: 0.005, streakCap: 0.06 });
-NR('sailor', 3, 2, ['Боцман', 'Boatswain', 'Боцман'], { streak: 0.005, streakCap: 0.08 });
-NR('sailor', 4, 3, ['Капітан', 'Captain', 'Капитан'], { streak: 0.01, streakCap: 0.12 });
-NR('hunter', 1, 1, ['Нічний зір', 'Night vision', 'Ночное зрение'], { night: 0.10 });
-NR('hunter', 2, 1, ['Нічний нюх', 'Night scent', 'Ночное чутьё'], { nightFish: 0.3 });
-NR('hunter', 3, 2, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], { eventFish: 0.3 });
-NR('hunter', 4, 3, ['Володар ночі', 'Lord of the night', 'Властелин ночи'], { eventFish: 0.3, rare: 0.20, coins: 0.06 });
-
-NR('idle', 1, 1500,  ['Спальний мішок', 'Sleeping bag', 'Спальник'], { offline: 0.06, offlineHours: 2 });
-NR('idle', 2, 3500,  ['Намет', 'Tent', 'Палатка'], { offline: 0.04, offlineHours: 2 });
-NR('idle', 3, 7000,  ['Табір', 'Camp', 'Лагерь'], { offline: 0.05, offlineHours: 4 });
-NR('idle', 4, 14000, ['Рибальська хатина', 'Fishing hut', 'Рыбацкая хижина'], { offline: 0.05, offlineHours: 4 });
-NR('tactics', 1, 2000,  ['Автозакидання', 'Auto-cast', 'Автозабрасывание'], { autoCast: 1 });
-NR('tactics', 2, 4500,  ['Другий шанс', 'Second chance', 'Второй шанс'], { rescue: 0.25 });
-NR('tactics', 3, 9000,  ['Влучна підсічка', 'Sharp strike', 'Меткая подсечка'], { crit: 0.08 });
-NR('tactics', 4, 18000, ['Майстер хитрощів', 'Master of tricks', 'Мастер хитростей'], { rescue: 0.15, crit: 0.07 });
-NR('wisdom', 1, 3, ['Втішний приз', 'Consolation prize', 'Утешительный приз'], { consolation: 0.5 });
-NR('wisdom', 2, 4, ['Завсідник', 'Regular', 'Завсегдатай'], { dailyMul: 1 });
-NR('wisdom', 3, 5, ['Слід удачі', 'Lucky trail', 'След удачи'], { crit: 0.05, rescue: 0.10 });
-NR('wisdom', 4, 8, ['Легенда озера', 'Lake legend', 'Легенда озера'], { offline: 0.05, offlineHours: 4, doubleCatch: 0.05 });
 
 const _renderStatsOld = renderStats;
 renderStats = function () {
