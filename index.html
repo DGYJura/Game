@@ -19,6 +19,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap&subset=cyrillic" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+
+  <!-- ===== FIREBASE SDK ===== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getDatabase } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4ZtQASAAuCo9kzqNG1nB4SpA405z8Y3U",
+      authDomain: "fishing-game-7753d.firebaseapp.com",
+      // ⚠️ УВАЖНО: якщо база створена в Європі, тут буде .europe-west1.firebasedatabase.app
+      // Перевір посилання в консолі Firebase (Realtime Database)
+      databaseURL: "https://fishing-game-7753d-default-rtdb.firebaseio.com", 
+      projectId: "fishing-game-7753d",
+      storageBucket: "fishing-game-7753d.firebasestorage.app",
+      messagingSenderId: "634468696645",
+      appId: "1:634468696645:web:c8117dc7ee40445a82992c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    window.db = getDatabase(app);
+    console.log("✅ Firebase initialized!");
+  </script>
+  <!-- ================ -->
 </head>
 <body>
   <div id="app">
@@ -29,12 +52,13 @@
       <h1 data-i18n="title"></h1>
       <p class="subtitle" data-i18n="subtitle"></p>
       <button class="btn" data-go="slots" data-i18n="play"></button>
+      <button class="btn blue" data-go="leaderboard">🏆 Лідерборд</button> <!-- ДОДАНО -->
       <button class="btn blue" data-go="index" data-scope="all" data-i18n="fishIndex"></button>
       <button class="btn sand" data-go="howto" data-i18n="howto"></button>
       <button class="btn sand" data-go="settings" data-i18n="settings"></button>
 
       <!-- ТУТ ВЕРСІЯ ГРИ -->
-      <div class="game-version">Fishing<br>1.1.6</div>
+      <div class="game-version">Fishing<br>1.1.8</div>
     </div>
 
     <div id="howto" class="screen page">
@@ -137,6 +161,15 @@
       <button class="btn sand" data-go="hub" data-i18n="back"></button>
     </div>
 
+    <!-- Лідерборд -->
+    <div id="leaderboard" class="screen page">
+      <h2>🏆 Топ гравців</h2>
+      <p class="gold">Твій нікнейм:</p>
+      <input type="text" id="playerNameInput" class="pix-input" maxlength="15" placeholder="Введи ім'я">
+      <div id="lbList" class="lb-list"><p>Завантаження...</p></div>
+      <button class="btn sand" data-go="menu" data-i18n="back"></button>
+    </div>
+
     <!-- Гра -->
     <div id="game" class="screen">
       <div id="hud">
@@ -177,11 +210,11 @@
   <script src="v8.js"></script>
   <script src="v9.js"></script>
   <script src="v10.js"></script>
-  <script src="v11.js"></script> <!-- ДОДАНО -->
+  <script src="v11.js"></script>
+  <script src="v12.js"></script> <!-- ДОДАНО -->
 
   <!-- ===== PWA та Орієнтація ===== -->
   <script>
-    // Реєстрація Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('service-worker.js')
@@ -190,17 +223,14 @@
       });
     }
 
-    // Примусовий ландшафт при вході в гру
     function lockLandscape() {
       try {
-        // Спробувати заблокувати орієнтацію (працює на Android в PWA)
         if (screen.orientation && screen.orientation.lock) {
           screen.orientation.lock('landscape').catch(() => {});
         }
       } catch (e) {}
     }
 
-    // Додаємо подію на кнопку "Грати", щоб примусово розгорнути екран
     document.addEventListener('DOMContentLoaded', () => {
       const playBtn = document.querySelector('[data-go="game"]');
       if (playBtn) {
