@@ -574,3 +574,53 @@ body { -webkit-touch-callout: none; }
 @media (orientation: landscape) and (max-height: 560px) {
   #hub .hub-btns { display: grid; }
 }
+
+/* ===== v12: Лідерборд ===== */
+.pix-input {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 10px;
+  width: 100%;
+  max-width: 300px;
+  background: #0a1a2c;
+  border: 4px solid #000;
+  box-shadow: inset 0 0 0 2px #2a5f86;
+  color: #fff;
+  text-align: center;
+  outline: none;
+  margin-bottom: 10px;
+}
+.pix-input:focus { box-shadow: inset 0 0 0 2px #ffd54f; }
+
+.lb-list {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0f2238;
+  border: 3px solid #000;
+  box-shadow: inset 0 0 0 2px #2a5f86;
+  padding: 10px 14px;
+  font-size: 10px;
+  text-align: left;
+}
+
+.lb-row.me {
+  box-shadow: inset 0 0 0 2px #ffd54f;
+  background: #1d2a1c;
+}
+
+.lb-medal { font-size: 16px; width: 30px; text-align: center; }
+.lb-name { flex: 1; color: #fff; }
+.lb-score { color: #8ef07a; font-weight: bold; }
+.lb-lvl { color: #8fd3ff; font-size: 8px; margin-left: 10px; }
