@@ -1,58 +1,20 @@
 // ================== КОНТЕНТ: події, 3 моря, нові прокачки ==================
 
-// ---- Рідкість + переклади ----
 RARITY.mythic = { color: '#ff5c8a' };
-Object.assign(I18N.uk, {
-  r_mythic: 'Міфічна', evNow: 'ПОДІЯ', evNext: 'Наступна подія', evStart: 'ПОЧАЛАСЬ ПОДІЯ!',
-  st_eventfish: 'Шанс риби подій', st_streak: 'Серія уловів', streakChip: 'Серія',
-});
-Object.assign(I18N.en, {
-  r_mythic: 'Mythic', evNow: 'EVENT', evNext: 'Next event', evStart: 'EVENT STARTED!',
-  st_eventfish: 'Event fish chance', st_streak: 'Catch streak', streakChip: 'Streak',
-});
-Object.assign(I18N.ru, {
-  r_mythic: 'Мифическая', evNow: 'СОБЫТИЕ', evNext: 'Следующее событие', evStart: 'НАЧАЛОСЬ СОБЫТИЕ!',
-  st_eventfish: 'Шанс рыбы событий', st_streak: 'Серия уловов', streakChip: 'Серия',
-});
+Object.assign(I18N.uk, { r_mythic: 'Міфічна', evNow: 'ПОДІЯ', evNext: 'Наступна подія', evStart: 'ПОЧАЛАСЬ ПОДІЯ!', st_eventfish: 'Шанс риби подій', st_streak: 'Серія уловів', streakChip: 'Серія' });
+Object.assign(I18N.en, { r_mythic: 'Mythic', evNow: 'EVENT', evNext: 'Next event', evStart: 'EVENT STARTED!', st_eventfish: 'Event fish chance', st_streak: 'Catch streak', streakChip: 'Streak' });
+Object.assign(I18N.ru, { r_mythic: 'Мифическая', evNow: 'СОБЫТИЕ', evNext: 'Следующее событие', evStart: 'НАЧАЛОСЬ СОБЫТИЕ!', st_eventfish: 'Шанс рыбы событий', st_streak: 'Серия уловов', streakChip: 'Серия' });
 
-// ---- Нові спрайти ----
-SPRITES.ray = [
-  '.....bbbbbb.....',
-  '...bbbbbbbbbb...',
-  '.bbbbbbbbbbbbbb.',
-  'dbbbbbbbbbbbebbb',
-  '.wwwwwwwwwwwwww.',
-  '..wwwwwwwwwwww..',
-  '....wwwwwwww....',
-  'dddd............',
-];
-SPRITES.squid = [
-  '..bbbb......',
-  '.bbbbbbb....',
-  'bbbbbbbbbb..',
-  'bbbbbbbbbeb.',
-  'bbbbbbbbbbb.',
-  '.bbbbbbbb...',
-  '.d.d.d.d.d..',
-  '..d.d.d.d...',
-];
-SPRITES.whale = [
-  '.......bbbb.......',
-  '....bbbbbbbbbb....',
-  '..bbbbbbbbbbbbbb..',
-  'dd.bbbbbbbbbbbbbb.',
-  'ddbbbbbbbbbbbbebbb',
-  'dd.bbbbbbbbbbbbbb.',
-  '...wwwwwwwwwwww...',
-  '....wwwwwwwwww....',
-  '.......dd.........',
-];
+SPRITES.ray = ['.....bbbbbb.....','...bbbbbbbbbb...','.bbbbbbbbbbbbbb.','dbbbbbbbbbbbebbb','.wwwwwwwwwwwwww.','..wwwwwwwwwwww..','....wwwwwwww....','dddd............'];
+SPRITES.squid = ['..bbbb......','.bbbbbbb....','bbbbbbbbbb..','bbbbbbbbbeb.','bbbbbbbbbbb.','.bbbbbbbb...','.d.d.d.d.d..','..d.d.d.d...'];
+SPRITES.whale = ['.......bbbb.......','....bbbbbbbbbb....','..bbbbbbbbbbbbbb..','dd.bbbbbbbbbbbbbb.','ddbbbbbbbbbbbbebbb','dd.bbbbbbbbbbbbbb.','...wwwwwwwwwwww...','....wwwwwwwwww....','.......dd.........'];
 
-// ---- Нові піктограми ----
 ICONS.clover  = ['.xx.xx..', 'xxxxxxx.', '.xxxxx..', 'xxxxxxx.', '.xx.xx..', '...k....', '...k....', '..k.....'];
 ICONS.compass = ['..xxxx..', '.xkkkkx.', 'xkkkxkkx', 'xkkxxkkx', 'xkxxxkkx', 'xkxkkkkx', '.xkkkkx.', '..xxxx..'];
+ICONS.zzz    = ['xxxxxx..', '....x...', '...x....', '..x.....', 'xxxxxx..', '....xxx.', '.....x..', '....xxx.'];
+ICONS.target = ['..xxxx..', '.x....x.', 'x..xx..x', 'x.x..x.x', 'x.x..x.x', 'x..xx..x', '.x....x.', '..xxxx..'];
+ICONS.shield = ['xxxxxxxx', 'xkkkkkkx', 'xkkkkkkx', 'xkkkkkkx', '.xkkkkx.', '.xkkkkx.', '..xkkx..', '...xx...'];
 
-// ---- Нові моря (rare / coinMul / xpMul — невеликі, риби й так дорожчають) ----
 CONFIG.seas.push(
   {
     id: 'reef', minLevel: 9, price: 1200, rare: 0.25, coinMul: 1.3, xpMul: 1.2, wave: 1.6,
@@ -77,7 +39,6 @@ CONFIG.seas.push(
   }
 );
 
-// ---- Декор нових морів ----
 const _drawDecorOld = drawDecor;
 drawDecor = function (ctx, id, now, W, H) {
   const t = now / 1000;
@@ -136,26 +97,15 @@ drawDecor = function (ctx, id, now, W, H) {
   } else _drawDecorOld(ctx, id, now, W, H);
 };
 
-// ================== ПОДІЇ ==================
 const EV_PERIOD = 2 * 3600 * 1000, EV_DUR = 20 * 60 * 1000;
 const Events = {
   streak: 0, forced: null, _notified: '',
   list: [
-    { id: 'fullmoon', fish: 'moonfish', mods: { night: 0.3, nightFish: 0.5, rare: 0.2 },
-      name: { uk: 'Повня', en: 'Full Moon', ru: 'Полнолуние' },
-      desc: { uk: 'Світліше вночі, нічна риба частіша, Місячна рибка', en: 'Brighter nights, more night fish, Moonfish', ru: 'Светлее ночью, ночная рыба чаще, Лунная рыбка' } },
-    { id: 'goldrush', fish: 'goldcarp', mods: { coins: 0.5, treasure: 0.05 },
-      name: { uk: 'Золота лихоманка', en: 'Gold Rush', ru: 'Золотая лихорадка' },
-      desc: { uk: 'Монети +50%, більше скарбів, Золотий короп', en: 'Coins +50%, more treasure, Golden carp', ru: 'Монеты +50%, больше кладов, Золотой карп' } },
-    { id: 'storm', fish: 'stormray', mods: { xp: 0.5, doubleCatch: 0.1, time: -0.1 },
-      name: { uk: 'Шторм', en: 'Storm', ru: 'Шторм' },
-      desc: { uk: 'Досвід +50%, подвійна нагорода, але менше часу на бій', en: 'XP +50%, double reward, but less fight time', ru: 'Опыт +50%, двойная награда, но меньше времени на бой' } },
-    { id: 'meteor', fish: 'cometfish', mods: { treasure: 0.12, rare: 0.3 },
-      name: { uk: 'Зорепад', en: 'Starfall', ru: 'Звездопад' },
-      desc: { uk: 'Скарби +12%, рідкісна риба +30%, Комета', en: 'Treasure +12%, rarer fish +30%, Cometfish', ru: 'Клады +12%, редкая рыба +30%, Комета' } },
-    { id: 'bloom', fish: 'bloomfish', mods: { xp: 0.3, wait: -500, doubleTap: 0.1 },
-      name: { uk: 'Цвітіння', en: 'Bloom', ru: 'Цветение' },
-      desc: { uk: 'Досвід +30%, швидкий поклів, подвійний тап', en: 'XP +30%, fast bites, double tap', ru: 'Опыт +30%, быстрая поклёвка, двойной тап' } },
+    { id: 'fullmoon', fish: 'moonfish', mods: { night: 0.3, nightFish: 0.5, rare: 0.2 }, name: { uk: 'Повня', en: 'Full Moon', ru: 'Полнолуние' }, desc: { uk: 'Світліше вночі, нічна риба частіша, Місячна рибка', en: 'Brighter nights, more night fish, Moonfish', ru: 'Светлее ночью, ночная рыба чаще, Лунная рыбка' } },
+    { id: 'goldrush', fish: 'goldcarp', mods: { coins: 0.5, treasure: 0.05 }, name: { uk: 'Золота лихоманка', en: 'Gold Rush', ru: 'Золотая лихорадка' }, desc: { uk: 'Монети +50%, більше скарбів, Золотий короп', en: 'Coins +50%, more treasure, Golden carp', ru: 'Монеты +50%, больше кладов, Золотой карп' } },
+    { id: 'storm', fish: 'stormray', mods: { xp: 0.5, doubleCatch: 0.1, time: -0.1 }, name: { uk: 'Шторм', en: 'Storm', ru: 'Шторм' }, desc: { uk: 'Досвід +50%, подвійна нагорода, але менше часу на бій', en: 'XP +50%, double reward, but less fight time', ru: 'Опыт +50%, двойная награда, но меньше времени на бой' } },
+    { id: 'meteor', fish: 'cometfish', mods: { treasure: 0.12, rare: 0.3 }, name: { uk: 'Зорепад', en: 'Starfall', ru: 'Звездопад' }, desc: { uk: 'Скарби +12%, рідкісна риба +30%, Комета', en: 'Treasure +12%, rarer fish +30%, Cometfish', ru: 'Клады +12%, редкая рыба +30%, Комета' } },
+    { id: 'bloom', fish: 'bloomfish', mods: { xp: 0.3, wait: -500, doubleTap: 0.1 }, name: { uk: 'Цвітіння', en: 'Bloom', ru: 'Цветение' }, desc: { uk: 'Досвід +30%, швидкий поклів, подвійний тап', en: 'XP +30%, fast bites, double tap', ru: 'Опыт +30%, быстрая поклёвка, двойной тап' } },
   ],
   current() {
     const now = Date.now();
@@ -170,7 +120,6 @@ const Events = {
   clear() { this.forced = null; updateChips(); },
 };
 
-// ---- Усі бонуси (з новими ключами й подіями) ----
 Stats.mods = function () {
   const m = { xp: 0, clicks: 0, time: 0, wait: 0, rare: 0, coins: 0, doubleTap: 0, treasure: 0, night: 0, nightFish: 0, autoTap: 0, doubleCatch: 0, eventFish: 0, streak: 0, streakCap: 0 };
   const o = Save.data ? Save.data.owned : {};
@@ -181,7 +130,6 @@ Stats.mods = function () {
   return m;
 };
 
-// ---- Вибір риби ----
 Game.prototype.pickFishType = function () {
   const h = this.hour(), m = this.mods, sea = this.sea(), ev = Events.current();
   const isNight = h >= 21 || h < 5 || (ev && ev.id === 'fullmoon');
@@ -202,7 +150,6 @@ Game.prototype.pickFishType = function () {
   return pool[0][0];
 };
 
-// ---- Оновлення бонусів у грі раз на секунду ----
 const _updOld = Game.prototype.update;
 Game.prototype.update = function (dt, dtMs) {
   this._mt = (this._mt || 0) + dtMs;
@@ -210,7 +157,6 @@ Game.prototype.update = function (dt, dtMs) {
   _updOld.call(this, dt, dtMs);
 };
 
-// ---- Серія уловів ----
 const _startOld = Game.prototype.start;
 Game.prototype.start = function () { Events.streak = 0; _startOld.call(this); updateChips(); };
 const _winOld = Game.prototype.winFight;
@@ -232,7 +178,6 @@ Game.prototype.failFight = function () {
   updateChips();
 };
 
-// ---- Візуальні ефекти подій на воді ----
 function drawEventFx(ctx, W, H) {
   const ev = Events.current();
   if (!ev) return;
@@ -288,7 +233,6 @@ function drawEventFx(ctx, W, H) {
 const _renderOld = Game.prototype.render;
 Game.prototype.render = function () { _renderOld.call(this); drawEventFx(this.ctx, this.canvas.width, this.canvas.height); };
 
-// ================== HUD: таймер подій і серія ==================
 const evChip = el('span', 'chip ev-chip');
 const streakChip = el('span', 'chip streak-chip hidden');
 $('hud').append(evChip, streakChip);
@@ -326,13 +270,14 @@ function updateChips() {
 setInterval(updateChips, 1000);
 updateChips();
 
-// ================== НОВІ ПРОКАЧКИ ==================
 BR.charm  = { tab: 'coins', row: 7, icon: 'clover',  color: '#7bd16a' };
 BR.lure   = { tab: 'coins', row: 8, icon: 'moon',    color: '#cfe3ff' };
 BR.sailor = { tab: 'level', row: 5, icon: 'compass', color: '#ffb86b' };
 BR.hunter = { tab: 'level', row: 6, icon: 'eye',     color: '#b36bff' };
+BR.idle    = { tab: 'coins', row: 9,  icon: 'zzz',    color: '#a0b8ff' };
+BR.tactics = { tab: 'coins', row: 10, icon: 'target', color: '#ff8a65' };
+BR.wisdom  = { tab: 'level', row: 7,  icon: 'shield', color: '#ffd27a' };
 
-// NR(гілка, рівень, ціна, [uk, en, ru], ефект) — опис генерується з ефекту
 function NR(branch, tier, cost, nm, effect) {
   const n = N(branch, tier, cost, nm[0], nm[1], effect);
   n.name.ru = nm[2];
@@ -355,7 +300,20 @@ NR('hunter', 2, 1, ['Нічний нюх', 'Night scent', 'Ночное чуть
 NR('hunter', 3, 2, ['Мисливець за подіями', 'Event hunter', 'Охотник за событиями'], { eventFish: 0.3 });
 NR('hunter', 4, 3, ['Володар ночі', 'Lord of the night', 'Властелин ночи'], { eventFish: 0.3, rare: 0.20, coins: 0.06 });
 
-// ---- Вкладка «Бонуси»: нові рядки ----
+// Нові гілки з v11
+NR('idle', 1, 1500,  ['Спальний мішок', 'Sleeping bag', 'Спальник'], { offline: 0.06, offlineHours: 2 });
+NR('idle', 2, 3500,  ['Намет', 'Tent', 'Палатка'], { offline: 0.04, offlineHours: 2 });
+NR('idle', 3, 7000,  ['Табір', 'Camp', 'Лагерь'], { offline: 0.05, offlineHours: 4 });
+NR('idle', 4, 14000, ['Рибальська хатина', 'Fishing hut', 'Рыбацкая хижина'], { offline: 0.05, offlineHours: 4 });
+NR('tactics', 1, 2000,  ['Автозакидання', 'Auto-cast', 'Автозабрасывание'], { autoCast: 1 });
+NR('tactics', 2, 4500,  ['Другий шанс', 'Second chance', 'Второй шанс'], { rescue: 0.25 });
+NR('tactics', 3, 9000,  ['Влучна підсічка', 'Sharp strike', 'Меткая подсечка'], { crit: 0.08 });
+NR('tactics', 4, 18000, ['Майстер хитрощів', 'Master of tricks', 'Мастер хитростей'], { rescue: 0.15, crit: 0.07 });
+NR('wisdom', 1, 3, ['Втішний приз', 'Consolation prize', 'Утешительный приз'], { consolation: 0.5 });
+NR('wisdom', 2, 4, ['Завсідник', 'Regular', 'Завсегдатай'], { dailyMul: 1 });
+NR('wisdom', 3, 5, ['Слід удачі', 'Lucky trail', 'След удачи'], { crit: 0.05, rescue: 0.10 });
+NR('wisdom', 4, 8, ['Легенда озера', 'Lake legend', 'Легенда озера'], { offline: 0.05, offlineHours: 4, doubleCatch: 0.05 });
+
 const _renderStatsOld = renderStats;
 renderStats = function () {
   _renderStatsOld();
@@ -371,9 +329,7 @@ renderStats = function () {
   });
 };
 
-// ================== ДОСЯГНЕННЯ (нові) ==================
 ACHIEVEMENTS.find(a => a.id === 'spAll').need = CONFIG.fishTypes.length;
-// Ліміту рівня немає, тож «Максимум!» стало просто «Рівень 30»
 ACHIEVEMENTS.find(a => a.id === 'l30').name = { uk: 'Рівень 30', en: 'Level 30', ru: 'Уровень 30' };
 const EVENT_FISH = ['moonfish', 'goldcarp', 'stormray', 'cometfish', 'bloomfish'];
 const _evCaught = d => EVENT_FISH.filter(id => d.index[id] && d.index[id].count > 0).length;
