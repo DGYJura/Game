@@ -1,4 +1,4 @@
-const VERSION = 'v1.1.3'; // <--- Оновили версію
+const VERSION = 'v1.1.4';
 const CACHE = 'fishing-' + VERSION;
 
 const ASSETS = [
@@ -6,7 +6,6 @@ const ASSETS = [
   './index.html',
   './style.css',
   './manifest.json',
-  // ---- скрипти ----
   './config.js',
   './i18n.js',
   './fish.js',
@@ -18,13 +17,14 @@ const ASSETS = [
   './v7.js',
   './v8.js',
   './v9.js',
-  './v10.js',     // <--- ДОДАНО
-  // ---- іконки ----
+  './v10.js',
+  './v11.js',     // <--- ДОДАНО
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-180.png',
   './icons/icon-maskable-512.png',
 ];
+// ... (решта коду залишається без змін)
 
 // ===== INSTALL =====
 self.addEventListener('install', e => {
