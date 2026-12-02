@@ -624,3 +624,36 @@ body { -webkit-touch-callout: none; }
 .lb-name { flex: 1; color: #fff; }
 .lb-score { color: #8ef07a; font-weight: bold; }
 .lb-lvl { color: #8fd3ff; font-size: 8px; margin-left: 10px; }
+
+/* ===== v13: Міні-гра "Підсічка" ===== */
+.mg-wrap {
+  width: 100%;
+  height: 16px;
+  background: #000;
+  border: 3px solid #2a5f86;
+  position: relative;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.mg-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(90deg, #4aa23a 0 6px, #2a6a22 6px 8px);
+  border-left: 2px solid #7bd16a;
+  border-right: 2px solid #7bd16a;
+}
+
+.mg-needle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  background: #fff;
+  box-shadow: 0 0 4px #fff, 0 0 8px #ffd54f;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.mg-wrap.hidden { display: none !important; }
