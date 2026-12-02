@@ -49,7 +49,7 @@ function refreshAfterReward() {
 }
 
 // ================== ОФЛАЙН-НАГОРОДА ==================
-const OFF_FISH_PER_MIN = 4;   
+const OFF_FISH_PER_MIN = 1;
 
 function avgReward(d) {
   const sea = seaById(d.sea || 'bay');
@@ -61,7 +61,13 @@ function avgReward(d) {
     sw += w; sp += w * f.points; sx += w * f.xp;
   }
   if (!sw) return { c: 10, x: 5 };
-  return { c: sp / sw * (sea.coinMul || 1) * (1 + treeSum('coins')), x: sx / sw * (sea.xpMul || 1) * (1 + treeSum('xp')) };
+  
+  // ВИПРАВЛЕНО: Прибрано множники прокачки (treeSum), 
+  // щоб офлайн рахувався від базової ціни риби, а не від твоїх +200% бонусів
+  return { 
+    c: sp / sw * (sea.coinMul || 1), 
+    x: sx / sw * (sea.xpMul || 1) 
+  };
 }
 
 function claimOffline() {
@@ -70,11 +76,16 @@ function claimOffline() {
   const now = Date.now(), last = d.lastSeen || now;
   d.lastSeen = now;
   const eff = treeSum('offline'), cap = treeSum('offlineHours'), away = now - last;
+  
   if (!(eff > 0) || away < 5 * 60e3) return;               
+  
   const mins = Math.min(away / 36e5, cap) * 60;
   const a = avgReward(d);
   const coins = Math.round(mins * OFF_FISH_PER_MIN * a.c * eff);
-  const xp = Math.round(mins * OFF_FISH_PER_MIN * a.x * eff * 0.5);
+  
+  // ЗМЕНШЕНО досвід: тепер множник 0.1 замість 0.5 (щоб не качати рівні занадто швидко)
+  const xp = Math.round(mins * OFF_FISH_PER_MIN * a.x * eff * 0.1);
+  
   if (coins <= 0) return;
   d.coins += coins;
   d.earned = (d.earned || 0) + coins;
