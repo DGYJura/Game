@@ -216,7 +216,7 @@
   <script src="v11.js"></script>
   <script src="v12.js"></script> <!-- ДОДАНО -->
 
-  <!-- ===== PWA та Орієнтація ===== -->
+    <!-- ===== PWA та Орієнтація ===== -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -228,20 +228,46 @@
 
     function lockLandscape() {
       try {
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
+        // 1. Для Android: спочатку повний екран, потім блокуємо
+        const doc = document.documentElement;
+        if (doc.requestFullscreen) {
+          doc.requestFullscreen().catch(() => {});
         }
+        
+        setTimeout(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }, 100);
       } catch (e) {}
     }
 
+    // Вішаємо на всі кнопки переходу в гру
     document.addEventListener('DOMContentLoaded', () => {
-      const playBtn = document.querySelector('[data-go="game"]');
-      if (playBtn) {
-        playBtn.addEventListener('click', () => {
+      const playBtns = document.querySelectorAll('[data-go="game"]');
+      playBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
           lockLandscape();
+          checkOrientation();
         });
-      }
+      });
     });
+
+    // Перевірка орієнтації для iPhone
+    function checkOrientation() {
+      const gameScreen = document.getElementById('game');
+      if (!gameScreen.classList.contains('active')) return;
+
+      if (window.innerHeight > window.innerWidth) {
+        // Телефон вертикально
+        document.body.classList.add('portrait-warning');
+      } else {
+        // Телефон горизонтально
+        document.body.classList.remove('portrait-warning');
+      }
+    }
+
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
   </script>
-</body>
 </html>
