@@ -657,3 +657,38 @@ body { -webkit-touch-callout: none; }
   z-index: 2;
 }
 .mg-wrap.hidden { display: none !important; }
+
+/* ===== Повідомлення про орієнтацію ===== */
+#rotate-msg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0d1f30;
+  color: #fff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  padding: 20px;
+}
+#rotate-msg::before {
+  content: '📱';
+  font-size: 60px;
+  display: block;
+  margin-bottom: 20px;
+  animation: rotateAnim 2s infinite ease-in-out;
+}
+@keyframes rotateAnim {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Показуємо повідомлення, якщо екран вертикальний на телефоні */
+@media (max-width: 900px) and (orientation: portrait) {
+  body.portrait-warning #rotate-msg {
+    display: flex !important;
+  }
+}
