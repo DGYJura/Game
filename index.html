@@ -28,7 +28,7 @@
     const firebaseConfig = {
       apiKey: "AIzaSyA4ZtQASAAuCo9kzqNG1nB4SpA405z8Y3U",
       authDomain: "fishing-game-7753d.firebaseapp.com",
-      databaseURL: "https://fishing-game-7753d-default-rtdb.firebaseio.com", // ТВОЄ ПОСИЛАННЯ
+      databaseURL: "https://fishing-game-7753d-default-rtdb.firebaseio.com",
       projectId: "fishing-game-7753d",
       storageBucket: "fishing-game-7753d.firebasestorage.app",
       messagingSenderId: "634468696645",
@@ -42,6 +42,9 @@
   <!-- ================ -->
 </head>
 <body>
+  <!-- Повідомлення для iPhone, якщо телефон вертикально -->
+  <div id="rotate-msg">Поверніть телефон горизонтально для гри</div>
+
   <div id="app">
 
     <!-- Лобі -->
@@ -50,13 +53,13 @@
       <h1 data-i18n="title"></h1>
       <p class="subtitle" data-i18n="subtitle"></p>
       <button class="btn" data-go="slots" data-i18n="play"></button>
-      <button class="btn blue" data-go="leaderboard">Лідерборд</button> <!-- ДОДАНО -->
+      <button class="btn blue" data-go="leaderboard">Лідерборд</button>
       <button class="btn blue" data-go="index" data-scope="all" data-i18n="fishIndex"></button>
       <button class="btn sand" data-go="howto" data-i18n="howto"></button>
       <button class="btn sand" data-go="settings" data-i18n="settings"></button>
 
       <!-- ТУТ ВЕРСІЯ ГРИ -->
-      <div class="game-version">Fishing<br>1.2.6</div>
+      <div class="game-version">Fishing<br>1.2.7</div>
     </div>
 
     <div id="howto" class="screen page">
@@ -179,8 +182,8 @@
       </div>
       <div class="canvas-wrap">
         <canvas id="canvas" width="400" height="300"></canvas>
-                <div id="fightPanel" class="fight-panel hidden">
-          <!-- ДОДАНО: Міні-гра "Підсічка" -->
+        <div id="fightPanel" class="fight-panel hidden">
+          <!-- Міні-гра "Підсічка" -->
           <div id="mgWrap" class="mg-wrap hidden">
             <div id="mgZone" class="mg-zone"></div>
             <div id="mgNeedle" class="mg-needle"></div>
@@ -214,9 +217,10 @@
   <script src="v9.js"></script>
   <script src="v10.js"></script>
   <script src="v11.js"></script>
-  <script src="v12.js"></script> <!-- ДОДАНО -->
+  <script src="v12.js"></script>
+  <script src="v13.js"></script> <!-- ДОДАНО v13 -->
 
-    <!-- ===== PWA та Орієнтація ===== -->
+  <!-- ===== PWA та Орієнтація ===== -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -228,21 +232,24 @@
 
     function lockLandscape() {
       try {
-        // 1. Для Android: спочатку повний екран, потім блокуємо
+        // 1. Для Android: обов'язково включаємо повний екран
         const doc = document.documentElement;
         if (doc.requestFullscreen) {
           doc.requestFullscreen().catch(() => {});
+        } else if (doc.webkitRequestFullscreen) {
+          doc.webkitRequestFullscreen().catch(() => {});
         }
         
+        // 2. Блокуємо поворот
         setTimeout(() => {
           if (screen.orientation && screen.orientation.lock) {
             screen.orientation.lock('landscape').catch(() => {});
           }
-        }, 100);
+        }, 150);
       } catch (e) {}
     }
 
-    // Вішаємо на всі кнопки переходу в гру
+    // Вішаємо на всі кнопки, що ведуть у гру
     document.addEventListener('DOMContentLoaded', () => {
       const playBtns = document.querySelectorAll('[data-go="game"]');
       playBtns.forEach(btn => {
@@ -253,16 +260,14 @@
       });
     });
 
-    // Перевірка орієнтації для iPhone
+    // Перевірка для iPhone (чи вертикально стоїть)
     function checkOrientation() {
       const gameScreen = document.getElementById('game');
       if (!gameScreen.classList.contains('active')) return;
 
       if (window.innerHeight > window.innerWidth) {
-        // Телефон вертикально
         document.body.classList.add('portrait-warning');
       } else {
-        // Телефон горизонтально
         document.body.classList.remove('portrait-warning');
       }
     }
@@ -270,4 +275,5 @@
     window.addEventListener('resize', checkOrientation);
     window.addEventListener('orientationchange', checkOrientation);
   </script>
+</body>
 </html>
